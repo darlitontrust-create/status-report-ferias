@@ -3,22 +3,33 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- quem é o usuário ----------
-    function logado() {
-      return request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email_verified == true;
-    }
-    function meuEmail() { return request.auth.token.email.lower(); }
+    // O login é feito só com o e-mail cadastrado: o app entra de forma anônima no Firebase
+    // e grava em sessoes/{uid} o e-mail digitado. As permissões vêm desse e-mail.
+    function logado() { return request.auth != null; }
+    function caminhoSessao() { return /databases/$(database)/documents/sessoes/$(request.auth.uid); }
+    function temSessao() { return logado() && exists(caminhoSessao()); }
+    function meuEmail() { return get(caminhoSessao()).data.email; }
 
     // Dono do report: sempre administrador (também definido em config.js)
-    function dono() { return logado() && meuEmail() == 'darlitontrust@gmail.com'; }
+    function dono() { return temSessao() && meuEmail() == 'darlitontrust@gmail.com'; }
 
     function caminhoAcesso() { return /databases/$(database)/documents/acessos/$(meuEmail()); }
-    function cadastrado() { return dono() || (logado() && exists(caminhoAcesso())); }
+    function cadastrado() { return dono() || (temSessao() && exists(caminhoAcesso())); }
     function perfil() { return get(caminhoAcesso()).data.perfil; }
 
     function colaborador() { return dono() || (cadastrado() && perfil() in ['Colaborador', 'Administrador']); }
     function administrador() { return dono() || (cadastrado() && perfil() == 'Administrador'); }
+
+    // ---------- sessões ----------
+    // Cada aparelho logado tem uma sessão ligada a um e-mail liberado. O e-mail não pode ser trocado depois.
+    match /sessoes/{uid} {
+      allow get: if logado() && request.auth.uid == uid;
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.email is string
+        && (request.resource.data.email == 'darlitontrust@gmail.com'
+            || exists(/databases/$(database)/documents/acessos/$(request.resource.data.email)));
+      allow delete: if logado() && request.auth.uid == uid;
+    }
 
     // ---------- dados do report ----------
     match /demandas/{id} {
@@ -41,9 +52,9 @@ service cloud.firestore {
       allow read: if cadastrado();
       allow write: if administrador();
     }
-    // acessos/{email}: liga cada e-mail a um usuário e à permissão (usado pelas regras)
+    // acessos/{email}: liga cada e-mail a um usuário e à permissão
     match /acessos/{email} {
-      // a tela de login consulta se o e-mail está liberado antes de pedir a senha
+      // a tela de login consulta se o e-mail está liberado
       allow get: if true;
       allow list: if cadastrado();
       allow write: if administrador();

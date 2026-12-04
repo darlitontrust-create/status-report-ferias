@@ -34,9 +34,9 @@ Cada usuário cadastrado gera um documento em `usuarios` (nome, e-mails e permis
 
 ## Login
 
-- Só entra quem tem o e-mail liberado na aba **Usuários**.
-- **Primeiro acesso:** a pessoa digita o e-mail liberado e cria uma senha. O Firebase envia um e-mail de confirmação, e ela só consegue entrar depois de clicar no link.
-- **Esqueci minha senha:** envia um link para criar uma senha nova.
+- A pessoa digita só o e-mail liberado na aba **Usuários** e entra, sem senha e sem link.
+- No Firebase, o app usa o login **Anônimo** e grava em `sessoes/{uid}` o e-mail digitado. As regras do Firestore liberam o acesso conforme a permissão desse e-mail.
+- **Atenção:** quem souber um e-mail cadastrado consegue entrar com a permissão dele. Use só para uso interno e não divulgue o link fora do time.
 
 ## Atualizações
 

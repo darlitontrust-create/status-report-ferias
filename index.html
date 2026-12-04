@@ -60,13 +60,10 @@ button,input,select,textarea{font:inherit;color:inherit}
    <div class="glpi"><b>Importante:</b> aqui ficam apenas as demandas que <b>não são acompanhadas via GLPI</b>. Chamados do GLPI continuam sendo abertos, tratados e acompanhados no próprio GLPI.</div>
   </div>
   <form class="lform" id="lform">
-   <h2 id="lTit">Entrar</h2>
-   <p id="lSub" style="margin:0;color:var(--mute);font-size:14px">Use o e-mail que foi liberado para você no Status Report e a sua senha.</p>
-   <label>E-mail<input id="lEmail" type="email" autocomplete="username" required placeholder="seu.email@empresa.com.br"></label>
-   <label>Senha<input id="lPass" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
-   <label id="lConfW" hidden>Confirmar senha<input id="lConf" type="password" autocomplete="new-password" minlength="6"></label>
+   <h2>Entrar</h2>
+   <p style="margin:0;color:var(--mute);font-size:14px">Digite o e-mail que foi liberado para você no Status Report.</p>
+   <label>E-mail<input id="lEmail" type="email" autocomplete="email" required placeholder="seu.email@empresa.com.br"></label>
    <button class="btn" type="submit" id="lBtn" disabled>Entrar</button>
-   <div class="lnk"><button type="button" id="lModo">Primeiro acesso? Criar minha senha</button><button type="button" id="lEsq">Esqueci minha senha</button></div>
    <div class="lmsg" id="lMsg" role="status">Conectando…</div>
    <button class="btn l inst" type="button" id="lInst" hidden>⬇ Instalar o app neste aparelho</button>
   </form>
@@ -270,7 +267,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,addDoc,updateDoc,deleteDoc,setDoc,getDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {firebaseConfig,DONO} from './config.js';
 import {SEED} from './seed.js';
 const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=getAuth(app);auth.languageCode='pt';
@@ -429,7 +426,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='bNovoU')userForm(null);
  else if(b.id==='bFull')full();
  else if(b.id==='bSeed')seed();
- else if(b.id==='bSair'){signOut(auth)}});
+ else if(b.id==='bSair'){sair()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!mod.hidden)close();else if(S.open){S.open=null;fbar()}}});
 
 /* ---------- tela cheia ---------- */
@@ -500,42 +497,32 @@ function start(){stop();const db=S.db;
  sub('dem',db.collection('demandas').orderBy('ordem'));sub('ten',db.collection('pendencias'));sub('usr',db.collection('usuarios').orderBy('nome'));
  subs.push(db.collection('log').orderBy('quando','desc').limit(12).onSnapshot(s=>{S.log=s.docs.map(x=>x.data());if(S.me)render()},()=>{}))}
 function ready(){const u=uById(S.myId)||(S.email===DONO?{id:'u-darliton',nome:'Darliton',perfil:'Administrador',emails:[DONO]}:null);
- if(!u){signOut(auth);showLogin('Seu cadastro não foi encontrado. Fale com um administrador.',true);return}enter(u)}
-async function afterAuth(user){if(criando)return;if(!user.emailVerified){naoVerificado(user);return}const email=(user.email||'').toLowerCase();S.uid=email;S.email=email;splash(20,'Verificando acesso…');
+ if(!u){S.keep=true;signOut(auth);showLogin('Seu cadastro não foi encontrado. Fale com um administrador.',true);return}enter(u)}
+async function afterAuth(user){if(entrando)return;splash(10,'Verificando acesso…');let email='';try{const g=await getDoc(doc(fs,'sessoes',user.uid));email=g.exists()?(g.data().email||''):''}catch(e){}
+ if(!email){await signOut(auth);showLogin('');return}S.uid=email;S.email=email;splash(20,'Verificando acesso…');
  let ac=null;try{const g=await getDoc(doc(fs,'acessos',email));ac=g.exists()?g.data():null}catch(e){}
  if(!ac&&email===DONO){try{await setDoc(doc(fs,'usuarios','u-darliton'),{nome:'Darliton',emails:[DONO],perfil:'Administrador'},{merge:true});await setDoc(doc(fs,'acessos',DONO),{usuario:'u-darliton',perfil:'Administrador'});ac={usuario:'u-darliton'}}catch(e){}}
- if(!ac){await signOut(auth);showLogin(`Acesso não liberado para ${email}. Peça a um administrador para cadastrar você.`,true);return}
+ if(!ac){S.keep=true;await signOut(auth);showLogin(`Acesso não liberado para ${email}. Peça a um administrador para cadastrar você.`,true);return}
  S.myId=ac.usuario;splash(40,'Carregando demandas e tarefas…');start()}
 async function seed(){if(!isAdm())return;const b=writeBatch(fs);
  SEED.demandas.forEach(d=>b.set(doc(fs,'demandas',d.id),d.data));SEED.pendencias.forEach(d=>b.set(doc(fs,'pendencias',d.id),d.data));
  SEED.usuarios.forEach(u=>{b.set(doc(fs,'usuarios',u.id),u.data,{merge:true});u.data.emails.forEach(m=>b.set(doc(fs,'acessos',m),{usuario:u.id,perfil:u.data.perfil}))});
  try{await b.commit();addLog('Dados iniciais carregados',`${SEED.demandas.length} demandas`)}catch(e){fail(e)}}
-/* login por e-mail cadastrado + senha */
-let modo='entrar',criando=false;
-const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Ainda não existe senha para este e-mail. Use "Primeiro acesso".','auth/email-already-in-use':'Este e-mail já tem senha. Use "Entrar" ou "Esqueci minha senha".','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/invalid-email':'Confira o e-mail digitado.','auth/network-request-failed':'Sem conexão com a internet.'};
-const errMsg=x=>ERR[x&&x.code]||('Não foi possível concluir: '+((x&&x.code)||'erro desconhecido'));
-function setModo(m){modo=m;const c=m==='criar';$('#lTit').textContent=c?'Primeiro acesso':'Entrar';
- $('#lSub').textContent=c?'Crie a sua senha. Use o mesmo e-mail que o administrador liberou para você.':'Use o e-mail que foi liberado para você no Status Report e a sua senha.';
- $('#lConfW').hidden=!c;$('#lConf').required=c;$('#lPass').autocomplete=c?'new-password':'current-password';
- $('#lBtn').textContent=c?'Criar senha':'Entrar';$('#lModo').textContent=c?'Já tenho senha. Entrar':'Primeiro acesso? Criar minha senha';showLogin('')}
+/* login só pelo e-mail cadastrado (sem senha e sem link) */
+let entrando=false;
 async function liberado(em){try{const g=await getDoc(doc(fs,'acessos',em));return g.exists()||em===DONO}catch(e){return em===DONO}}
-$('#lModo').addEventListener('click',()=>setModo(modo==='criar'?'entrar':'criar'));
-$('#lEsq').addEventListener('click',async()=>{const em=$('#lEmail').value.trim().toLowerCase();
- if(!em){showLogin('Digite o seu e-mail cadastrado e clique de novo em "Esqueci minha senha".',true);return}
- if(!await liberado(em)){showLogin('Este e-mail não está liberado no Status Report. Fale com um administrador.',true);return}
- try{auth.languageCode='pt';await sendPasswordResetEmail(auth,em);showLogin(`Enviamos para ${em} um link para criar uma nova senha. Veja também a caixa de spam.`)}catch(x){showLogin(errMsg(x),true)}});
-$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim().toLowerCase(),pw=$('#lPass').value,b=$('#lBtn');
- if(!await liberado(em)){showLogin('Este e-mail não está liberado no Status Report. Fale com um administrador.',true);return}
- b.disabled=true;
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim().toLowerCase(),b=$('#lBtn');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){showLogin('Confira o e-mail digitado.',true);return}
+ b.disabled=true;splash(10,'Verificando acesso…');
  try{
-  if(modo==='criar'){
-   if(pw!==$('#lConf').value){showLogin('As senhas não conferem.',true);return}
-   criando=true;const c=await createUserWithEmailAndPassword(auth,em,pw);await sendEmailVerification(c.user);await signOut(auth);criando=false;
-   setModo('entrar');$('#lEmail').value=em;showLogin(`Senha criada! Enviamos um e-mail para ${em} com um link de confirmação. Clique nele e depois entre com o e-mail e a senha. Veja também a caixa de spam.`)}
-  else await signInWithEmailAndPassword(auth,em,pw)}
- catch(x){criando=false;showLogin(errMsg(x),true)}finally{b.disabled=false}});
-async function naoVerificado(user){try{await sendEmailVerification(user)}catch(x){}await signOut(auth);
- showLogin(`Falta confirmar o seu e-mail. Enviamos um novo link para ${user.email}. Clique nele e depois entre de novo.`,true)}
+  if(!await liberado(em)){showLogin('Este e-mail não está liberado no Status Report. Fale com um administrador.',true);return}
+  entrando=true;const c=auth.currentUser||(await signInAnonymously(auth)).user;
+  await setDoc(doc(fs,'sessoes',c.uid),{email:em,criado:Date.now()});
+  try{localStorage.setItem('sr-email',em)}catch(x){}
+  entrando=false;afterAuth(c)}
+ catch(x){entrando=false;showLogin(x&&x.code==='auth/admin-restricted-operation'?'O login anônimo não está ativado no Firebase.':'Não foi possível entrar agora. Tente de novo.',true)}
+ finally{b.disabled=false}});
+async function sair(){const u=auth.currentUser;if(u){try{await deleteDoc(doc(fs,'sessoes',u.uid))}catch(e){}}await signOut(auth)}
 
 /* ---------- aplicativo (PWA) ---------- */
 let instEv=null;
@@ -566,7 +553,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#bInst,#lInst');
 S.db=DB;
 if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('COLE')){showLogin('Configure o arquivo config.js com os dados do seu projeto Firebase.',true)}
 else{
- onAuthStateChanged(auth,u=>{if(u)afterAuth(u);else{stop();S.me=null;$('#lBtn').disabled=false;if(!criando&&$('#lMsg').hidden)showLogin('')}})}
+ onAuthStateChanged(auth,u=>{if(u)afterAuth(u);else{stop();S.me=null;$('#lBtn').disabled=false;if(!S.keep)showLogin('');S.keep=false;try{const m=localStorage.getItem('sr-email');if(m&&!$('#lEmail').value)$('#lEmail').value=m}catch(x){}}})}
 }
 </script>
 </body>
