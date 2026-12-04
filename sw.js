@@ -1,6 +1,6 @@
 // Service worker do Status Report: deixa o app instalável e abre a tela mesmo com a internet instável.
 // Os dados continuam vindo do Firebase em tempo real; aqui só ficam guardados os arquivos do app.
-const CACHE = 'status-report-v9';
+const CACHE = 'status-report-v11';
 const ARQUIVOS = ['./', './index.html', './config.js', './seed.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
