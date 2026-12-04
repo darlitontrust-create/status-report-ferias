@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Report · Férias</title>
+<style>
+/* VOICE: painel operacional sóbrio, mesmo tom do Economia Brasil | Indicadores.
+   IDEA: quadro de acompanhamento de BI, com menu lateral escuro e painéis brancos de cabeçalho preto.
+   PICTURE: na abertura, os cartões de status e as barras de progresso por demanda.
+   COLOUR and TYPE: fundo cinza claro #e9e9e9, carvão #333, verde #9ed2b8 bom, salmão #f3b9a6 atenção; Segoe UI/Roboto.
+   LAYOUT: login → menu à esquerda (faixa no topo no celular), barra de título, Painel · Lançamento · Cards · Usuários. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+:root{--bg:#e9e9e9;--dark:#333;--dark2:#3c3c3c;--panel:#fff;--soft:#f4f4f4;--line:#cfcfcf;--ink:#222;--mute:#666;
+--bom:#9ed2b8;--bom-bg:#e3f3ea;--bom-tx:#1d6b44;--ruim:#f3b9a6;--ruim-bg:#fbe5dd;--ruim-tx:#8b2f15;
+--st-n:#c9ced3;--st-a:#8db4dc;--st-p:#ee9c84;--st-c:#7cc4a0;--gap:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #4c79a6;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.lart{background:var(--dark);color:#fff;padding:32px;display:flex;flex-direction:column;gap:16px}
+.lart svg.pic{width:100%;max-width:340px;height:auto;align-self:center}
+.lart h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.lart p{margin:0;color:#d4d4d4;font-size:15px}
+.lart .glpi{background:rgba(243,185,166,.16);border:1px solid #f3b9a6;border-radius:12px;padding:10px 12px;color:#fbe5dd;font-size:14px}
+.lform{padding:32px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.lform h2{margin:0;font-size:22px}
+.lform label{display:grid;gap:4px;font-size:12px;font-weight:700;text-transform:uppercase}
+.lform input{font-size:16px;min-height:46px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;text-transform:none;font-weight:400}
+.lmsg{font-size:14px;border-radius:10px;padding:10px 12px;background:var(--soft)}
+.lmsg.err{background:var(--ruim-bg);color:var(--ruim-tx)}
+.btn{min-height:44px;border-radius:10px;padding:0 16px;font-weight:700;font-size:13px;text-transform:uppercase;background:var(--dark);color:#fff;border:0;cursor:pointer;white-space:nowrap}
+.btn.l{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.btn.d{background:#b23b2a}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.lbox{grid-template-columns:1fr}.lart,.lform{padding:22px}}
+</style>
+<section class="login" id="login">
+ <div class="lbox">
+  <div class="lart">
+   <svg class="pic" viewBox="0 0 340 150" aria-hidden="true"><circle cx="270" cy="42" r="24" fill="#f3d27a"/><path d="M0 128q85-22 170 0t170 0V150H0z" fill="#9ed2b8"/><path d="M0 138q85-14 170 0t170 0V150H0z" fill="#7cc4a0"/><path d="M96 130c4-34 10-58 26-80" stroke="#c9a27a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M122 50c-14-16-40-14-52-2 18-2 34 2 52 2zM122 50c4-20 30-30 48-22-18 4-34 12-48 22zM122 50c20-6 44 4 50 22-16-10-32-16-50-22zM122 50c-20 2-38 18-38 34 10-14 22-26 38-34z" fill="#7cc4a0"/><rect x="190" y="70" width="110" height="64" rx="10" fill="#fff"/><rect x="190" y="70" width="110" height="18" rx="9" fill="#555"/><rect x="202" y="98" width="70" height="8" rx="4" fill="#9ed2b8"/><rect x="202" y="112" width="44" height="8" rx="4" fill="#f3b9a6"/><rect x="202" y="98" width="86" height="8" rx="4" fill="none" stroke="#c9ced3"/><rect x="202" y="112" width="86" height="8" rx="4" fill="none" stroke="#c9ced3"/></svg>
+   <h1>Status Report das demandas de férias</h1>
+   <p>Este report acompanha as demandas do time de BI durante o período de férias (07/12 a 21/12/2026): o que cada tarefa precisa, quem é o responsável, o status e a orientação de como resolver.</p>
+   <div class="glpi"><b>Importante:</b> aqui ficam apenas as demandas que <b>não são acompanhadas via GLPI</b>. Chamados do GLPI continuam sendo abertos, tratados e acompanhados no próprio GLPI.</div>
+  </div>
+  <form class="lform" id="lform">
+   <h2>Entrar</h2>
+   <p style="margin:0;color:var(--mute);font-size:14px">O acesso é liberado pelo administrador. Entre com a conta do e-mail que foi cadastrado para você.</p>
+   <button class="btn" type="button" id="gBtn" disabled>Entrar com Google</button>
+   <div style="text-align:center;font-size:12px;color:var(--mute);text-transform:uppercase;font-weight:700">ou receba um link de acesso</div>
+   <label>E-mail<input id="lEmail" type="email" autocomplete="email" required placeholder="seu.email@empresa.com.br"></label>
+   <button class="btn l" type="submit" id="lBtn" disabled>Enviar link por e-mail</button>
+   <div class="lmsg" id="lMsg" role="status">Conectando…</div>
+  </form>
+ </div>
+</section>
+
+<style>
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr);gap:var(--gap);padding:var(--gap);min-height:100vh}
+.side{background:var(--dark);border-radius:16px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.side-in{position:sticky;top:12px;padding:16px 10px;display:flex;flex-direction:column;gap:9px}
+.logo{background:#fff;border-radius:14px;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;font-size:18px;letter-spacing:.14em;color:#2b2b2b;font-weight:500}
+.logo svg{width:22px;height:22px;stroke:#2b2b2b;fill:none;stroke-width:1.8;stroke-linecap:round}
+.it{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;color:#fff;text-align:left;text-decoration:none}
+.ico{flex:none;width:46px;height:46px;border-radius:10px;background:var(--dark2);border:1px solid #555;display:flex;align-items:center;justify-content:center}
+.ico svg{width:25px;height:25px;stroke:#fff;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lbl{flex:1;font-size:12px;font-weight:700;padding:9px 8px;border-radius:8px;text-transform:uppercase;white-space:nowrap}
+.it:hover .lbl{background:#444}
+.it[aria-current=page] .ico{background:#5c5c5c;border-color:#777}.it[aria-current=page] .lbl{background:#6a6a6a}
+.it[disabled]{opacity:.4;cursor:not-allowed}
+.sep{height:1px;background:#555;margin:4px 8px}
+.upd{border:1px solid rgba(120,220,255,.45);background:rgba(14,19,25,.5);border-radius:12px;color:#fff;padding:10px 12px;margin-top:4px}
+.upd small{display:block;font-size:10.5px;letter-spacing:.12em;color:#9fdcef;font-weight:700}
+.upd b{display:block;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.3}
+.upd span{font-size:12px;color:#c9d4dd}
+.who{color:#bdbdbd;font-size:12px;padding:2px 6px;line-height:1.4}
+.main{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.title{background:var(--dark);color:#fff;border-radius:16px;min-height:88px;display:flex;align-items:center;justify-content:center;position:relative;padding:12px 90px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.title h1{margin:0;font-size:clamp(19px,2.6vw,36px);font-weight:700;text-align:center;line-height:1.1;text-wrap:balance}
+.title svg{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:56px;height:56px;stroke:#fff;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.note{background:var(--ruim-bg);color:var(--ruim-tx);border:1px solid var(--ruim);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.foco .lay{grid-template-columns:72px minmax(0,1fr)}
+.foco .side-in{align-items:center;padding:12px 10px}.foco .lbl,.foco .who,.foco .upd{display:none}.foco .logo{width:46px;height:46px;font-size:0;gap:0;margin-bottom:4px;border-radius:10px}
+@media(max-width:900px){.lay,.foco .lay{grid-template-columns:1fr}.side-in{position:static;flex-direction:row;flex-wrap:wrap;gap:8px;padding:10px}.logo{display:none}.it .lbl{padding:6px}.sep{display:none}.upd,.who{width:100%}.title{padding:12px 64px 12px 16px;min-height:70px}.title svg{width:38px;height:38px;right:16px}}
+@media(max-width:560px){.it{gap:6px}.ico{width:40px;height:40px}.lbl{font-size:11px}}
+</style>
+<div class="lay" id="app" hidden>
+<nav class="side" aria-label="Menu"><div class="side-in">
+ <div class="logo" title="Férias"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>FÉRIAS</div>
+ <a class="it" href="#painel" data-pg="painel" title="Painel"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="lbl">Painel</span></a>
+ <a class="it" href="#lancamento" data-pg="lancamento" title="Lançamento"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span class="lbl">Lançamento</span></a>
+ <a class="it" href="#cards" data-pg="cards" title="Cards"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 4h11a2 2 0 0 1 2 2v11"/><rect x="3" y="8" width="14" height="13" rx="2"/><path d="M6.5 12.5h7M6.5 16h4.5"/></svg></span><span class="lbl">Cards</span></a>
+ <a class="it adm" href="#usuarios" data-pg="usuarios" title="Usuários" hidden><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg></span><span class="lbl">Usuários</span></a>
+ <div class="sep"></div>
+ <button class="it wr" type="button" id="bNovaD" title="Nova demanda"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="lbl">Nova demanda</span></button>
+ <button class="it wr" type="button" id="bNovaT" title="Nova tarefa"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lbl">Nova tarefa</span></button>
+ <button class="it" type="button" id="bFull" title="Tela cheia"><span class="ico"><svg viewBox="0 0 24 24" id="fullIco"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="lbl" id="fullLbl">Tela cheia</span></button>
+ <button class="it" type="button" id="bSair" title="Sair"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="lbl">Sair</span></button>
+ <div class="upd"><small>ÚLTIMA ATUALIZAÇÃO</small><b id="updT">—</b><span id="updS">Período de férias: 07/12 a 21/12/2026</span></div>
+ <div class="who" id="who"></div>
+</div></nav>
+<main class="main">
+ <header class="title"><h1>DEMANDAS DE FÉRIAS | STATUS REPORT</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 22c0-6 1-10 3.5-13.5"/><path d="M14.5 8.5C12 6 8 6 6 8.5c3 0 5.5 0 8.5 0zM14.5 8.5c.5-3 4-5 7-3.5-3 .5-5 2-7 3.5zM14.5 8.5c3 0 6 2 6.5 5-2-2-4-3.5-6.5-5zM14.5 8.5c-3 1-5.5 3.5-5.5 6.5 1.5-2.5 3.5-4.5 5.5-6.5z"/><path d="M2 22h20"/><circle cx="5" cy="4" r="1.6"/></svg></header>
+ <div class="note" id="note" role="status" hidden></div>
+
+<style>
+.pg{display:flex;flex-direction:column;gap:var(--gap)}
+.fbar{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:stretch}
+.fc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:6px;flex:1 1 150px;max-width:260px}
+.fc>label,.fc>span{font-size:11px;font-weight:700;text-transform:uppercase}
+.ms{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:40px;font-size:15px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;background:var(--panel);cursor:pointer;text-align:left}
+.ms span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms.on{border-color:#333;background:#f6f6f6;font-weight:600}
+.fc input{width:100%;min-height:40px;font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:240px;max-width:min(340px,92vw);max-height:360px;overflow:auto;padding:6px}
+.opt{position:relative;display:block;width:100%;text-align:left;padding:8px 10px 8px 32px;border:0;background:none;border-radius:6px;font-size:14px;cursor:pointer}
+.opt:hover{background:#f1f1f1}
+.opt::before{content:'';position:absolute;left:10px;top:50%;width:13px;height:13px;margin-top:-7px;border:1.5px solid #888;border-radius:3px;background:#fff}
+.opt.on::before{background:#333;border-color:#333;box-shadow:inset 0 0 0 2px #fff}
+.hint{font-size:11px;color:#777;padding:7px 10px 3px;border-top:1px solid #eee;margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+.hint button{border:0;background:none;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.mine{flex:0 0 auto;max-width:none}
+.mrow{display:flex;gap:6px}.mx{width:40px;min-height:40px;border:1px solid #bbb;border-radius:8px;background:var(--panel);cursor:pointer;font-size:20px;line-height:1}.mx:hover{border-color:#333}
+.ctiles{flex:1 1 520px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}.ctiles .tile b{border:0;padding:0}
+@media(max-width:700px){.ctiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tg{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #bbb;border-radius:8px;background:var(--panel);cursor:pointer;font-weight:600;white-space:nowrap}
+.tg[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+.tile{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#2f2f2f;border:1px solid #2f2f2f}
+.tile h3{margin:0;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:7px 6px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile div{flex:1;background:var(--soft);margin:0 4px 4px;border-radius:10px;padding:8px 10px 9px}
+.tile b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:600;font-variant-numeric:tabular-nums;padding-bottom:5px;border-bottom:1px solid #9a9a9a}
+.tile small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.g{background:var(--bom);border-color:var(--bom)}.tile.g h3{color:#1f3d2e}.tile.g div{background:var(--bom-bg)}.tile.g b,.tile.g small{color:var(--bom-tx)}
+.tile.r{background:var(--ruim);border-color:var(--ruim)}.tile.r h3{color:#5a1f0c}.tile.r div{background:var(--ruim-bg)}.tile.r b,.tile.r small{color:var(--ruim-tx)}
+.row{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:var(--gap);align-items:stretch}
+.col{display:flex;flex-direction:column;gap:var(--gap)}.col>.pn{flex:1}
+.bydem .sb{padding:8px 0}
+.gauge svg{max-height:150px}
+.pn{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ph{background:var(--dark);color:#fff;font-size:12.5px;font-weight:700;text-align:center;padding:9px 12px;text-transform:uppercase}
+.pb{flex:1;padding:12px 14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:10px}
+.leg i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sN{background:var(--st-n)}.sA{background:var(--st-a)}.sP{background:var(--st-p)}.sC{background:var(--st-c)}
+.sb{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr) 52px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.sb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-t{display:flex;gap:1px;height:16px;background:var(--soft);border-radius:5px;overflow:hidden}.sb-t span{display:block;height:100%}
+.sb-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gauge svg{display:block;width:100%;max-width:280px;margin:0 auto}
+.gv{text-align:center;font-size:34px;font-variant-numeric:tabular-nums;margin-top:-6px}.gn{text-align:center;font-size:12px;color:var(--mute)}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th{background:var(--soft);font-size:11.5px;font-weight:700;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tb td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.empty{color:var(--mute);font-size:13px;padding:8px 0}
+.lg{list-style:none;margin:0;padding:0;font-size:13px}.lg li{padding:6px 0;border-bottom:1px solid var(--line)}.lg time{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:8px}
+@media(max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.fc{flex-basis:calc(50% - 6px);max-width:none}.sb{grid-template-columns:1fr 48px}.sb-l{grid-column:1/-1}.tb thead{display:none}.tb tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.tb td{border:0;padding:2px 4px}}
+</style>
+<div class="fbar" id="fbar"></div>
+<section class="pg" id="pg-painel" hidden>
+ <div class="tiles" id="tiles"></div>
+ <div class="row">
+  <div class="pn"><div class="ph">Progresso por demanda</div><div class="pb"><div class="leg"><span><i class="sC"></i>Concluído</span><span><i class="sA"></i>Em andamento</span><span><i class="sP"></i>Pendente</span><span><i class="sN"></i>Não iniciado</span></div><div id="byDem" class="bydem"></div></div></div>
+  <div class="col">
+   <div class="pn"><div class="ph">% concluído</div><div class="pb gauge"><svg viewBox="0 0 240 140" id="gauge" role="img" aria-label="Medidor do percentual concluído"></svg><div class="gv" id="gVal">0%</div><div class="gn" id="gNote"></div></div></div>
+   <div class="pn"><div class="ph">Status por equipe</div><div class="pb" id="byEq"></div></div>
+  </div>
+ </div>
+ <div class="pn"><div class="ph">Pendentes e sem responsável</div><div class="pb" style="overflow:auto"><table class="tb" id="blq"><thead><tr><th>Tarefa</th><th>Demanda</th><th>Responsável</th><th>Prazo</th><th>Orientação</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="pn"><div class="ph">Últimas atualizações</div><div class="pb"><ul class="lg" id="log"></ul></div></div>
+</section>
+
+<style>
+.grp .ph{display:flex;align-items:center;gap:10px;text-align:left;font-size:13px}
+.grp .ph .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp .ph .pc{font-variant-numeric:tabular-nums;white-space:nowrap;color:#ddd}
+.mini{width:90px;height:8px;background:#555;border-radius:4px;overflow:hidden}.mini span{display:block;height:100%;background:var(--bom)}
+.ib{background:#555;border:0;color:#fff;border-radius:8px;min-height:32px;padding:0 10px;cursor:pointer;font-size:12px;font-weight:700}
+.lt{width:100%;border-collapse:collapse;font-size:13.5px}
+.lt th{background:var(--soft);font-size:11px;font-weight:700;text-transform:uppercase;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.lt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lt td.n{width:34px;color:var(--mute);font-weight:700}
+.lt select,.lt textarea,.lt input{width:100%;font-size:15px;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.lt textarea{resize:vertical;line-height:1.35}
+.lt select[data-s="Concluído"]{background:var(--bom-bg);border-color:var(--bom)}.lt select[data-s="Pendente"]{background:var(--ruim-bg);border-color:var(--ruim)}.lt select[data-s="Em andamento"]{border-color:var(--st-a)}
+.eq{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}.eq.bi{background:var(--dark);color:#fff;border-color:var(--dark)}
+.gf{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;background:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+.lk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-weight:700}
+@media(max-width:760px){.lt thead{display:none}.lt tr{display:grid;grid-template-columns:34px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}.lt td{border:0;padding:3px 6px}.lt td:not(.n):not(.tx){grid-column:2}.lt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase}}
+</style>
+<section class="pg" id="pg-lancamento" hidden><div id="grps" class="pg"></div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--gap)}
+.cd{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#2f2f2f;border:1px solid #2f2f2f}
+.cd>h3{margin:0;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;padding:9px 12px;display:flex;justify-content:space-between;gap:8px}
+.cd.g{background:var(--bom);border-color:var(--bom)}.cd.g>h3{color:#1f3d2e}.cd.r{background:var(--ruim);border-color:var(--ruim)}.cd.r>h3{color:#5a1f0c}
+.cb{flex:1;background:var(--panel);margin:0 4px 4px;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cb h4{margin:0;font-size:19px;line-height:1.2}.cb p{margin:0;font-size:13.5px;color:var(--mute)}
+.pr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;display:flex;gap:1px}.pr span{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:700}
+.imp{background:var(--ruim-bg);color:var(--ruim-tx);border-radius:10px;padding:8px 10px;font-size:13px}
+.pl{list-style:none;margin:0;padding:0;font-size:13px}.pl li{display:flex;gap:6px;padding:3px 0}.pl .dot{flex:none;margin-top:5px}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+</style>
+<section class="pg" id="pg-cards" hidden><div class="cards" id="cards"></div></section>
+
+<section class="pg" id="pg-usuarios" hidden>
+ <div class="pn"><div class="ph">Usuários com acesso</div><div class="pb" style="overflow:auto">
+  <p style="margin:0 0 10px;font-size:13.5px;color:var(--mute)"><b>Visualizador</b>: apenas visualiza. <b>Colaborador</b>: cria, edita e exclui demandas e tarefas. <b>Administrador</b>: tudo isso e também inclui, edita e exclui usuários. Os nomes cadastrados aqui aparecem na lista de responsáveis.</p>
+  <table class="tb"><thead><tr><th>Nome</th><th>E-mail(s)</th><th>Permissão</th><th>Tarefas</th><th></th></tr></thead><tbody id="users"></tbody></table>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="bNovoU">+ Liberar acesso</button><button class="btn l" type="button" id="bSeed" hidden>Carregar dados iniciais</button></div>
+ </div></div>
+</section>
+</main>
+</div>
+
+<style>
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:var(--panel);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.frm{display:grid;gap:12px;padding:16px}
+.frm label{display:grid;gap:4px;font-size:12px;font-weight:700;text-transform:uppercase}
+.frm input,.frm select,.frm textarea{font-size:16px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-transform:none;font-weight:400}
+.frm textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.acts .sp{margin-right:auto}
+.ferr{color:var(--ruim-tx);font-size:13px}
+</style>
+<div class="mod" id="mod" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div class="box"><div class="ph" id="mT"></div><form class="frm" id="frm"></form></div></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,addDoc,updateDoc,deleteDoc,setDoc,getDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {firebaseConfig,DONO} from './config.js';
+import {SEED} from './seed.js';
+const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=getAuth(app);auth.languageCode='pt';
+/* adaptador: mesma interface usada pelo app */
+const Q=(ref,c=[])=>({orderBy:(f,d)=>Q(ref,c.concat(orderBy(f,d||'asc'))),limit:n=>Q(ref,c.concat(limit(n))),
+ onSnapshot:(next,err)=>onSnapshot(c.length?query(ref,...c):ref,s=>next({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err),
+ add:d=>addDoc(ref,d)});
+const D=r=>({update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),set:d=>setDoc(r,d)});
+const DB={collection:p=>Q(collection(fs,p)),doc:p=>D(doc(fs,p))};
+{
+const ST=['Não iniciado','Em andamento','Pendente','Concluído'],SC={'Não iniciado':'sN','Em andamento':'sA','Pendente':'sP','Concluído':'sC'};
+const EQS=['BI','TI','Infra','Inovação','Gestão'],PERF=['Visualizador','Colaborador','Administrador'];
+const S={dem:[],ten:[],usr:[],log:[],db:null,user:null,uid:null,email:null,owner:false,platW:true,me:null,names:{},got:0,pend:false,open:null,page:'painel',
+ F:{dem:[],eq:[],st:[],re:[],mine:false,q:''}};
+try{const f=JSON.parse(localStorage.getItem('sr-filtros')||'null');if(f)Object.assign(S.F,f)}catch(e){}
+const saveF=()=>{try{localStorage.setItem('sr-filtros',JSON.stringify(S.F))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>ms?new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' ·'):'—';
+const fd=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):'—';
+const stOf=t=>t.status==='Bloqueado'?'Pendente':ST.includes(t.status)?t.status:'Não iniciado';
+const dname=d=>d?((d.area?d.area+' | ':'')+d.nome):'—';
+const demById=id=>S.dem.find(d=>d.id===id);
+const uById=id=>S.usr.find(u=>u.id===id);
+const uname=id=>id?(uById(id)?.nome||'Usuário removido'):'Sem responsável';
+const tasksOf=d=>S.ten.filter(t=>t.demanda===d.id).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+const cnt=l=>{const c={'Não iniciado':0,'Em andamento':0,'Pendente':0,'Concluído':0};l.forEach(t=>c[stOf(t)]++);return c};
+const segs=(c,t)=>['Concluído','Em andamento','Pendente','Não iniciado'].map(s=>c[s]?`<span class="${SC[s]}" style="width:${c[s]/t*100}%" title="${s}: ${c[s]}"></span>`:'').join('');
+const canW=()=>S.platW&&S.me&&S.me.perfil!=='Visualizador';
+const isAdm=()=>S.me&&S.me.perfil==='Administrador';
+function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||''}
+
+/* ---------- filtros sincronizados ---------- */
+const FD={dem:{l:'Demanda',v:t=>t.demanda,tx:v=>dname(demById(v))},eq:{l:'Equipe',v:t=>t.equipe||'—',tx:v=>v},st:{l:'Status',v:stOf,tx:v=>v},re:{l:'Responsável',v:t=>t.responsavel||'',tx:uname}};
+const FPG={painel:['dem','eq','st','re'],lancamento:['dem','eq','st','re'],cards:['re'],usuarios:[]};
+function pass(t,keys,except){const F=S.F;
+ for(const k of keys){if(k===except)continue;if(F[k].length&&!F[k].includes(FD[k].v(t)))return false}
+ if(F.mine&&S.me&&t.responsavel!==S.me.id)return false;return true}
+const keys0=()=>FPG[S.page]||[];
+function fbar(){const keys=FPG[S.page],bar=$('#fbar');if(!keys.length){bar.innerHTML='';bar.hidden=true;return}bar.hidden=false;
+ const coarse=matchMedia('(pointer:coarse)').matches;
+ let h=keys.map(k=>{const sel=S.F[k],base=S.ten.filter(t=>pass(t,keys,k));
+  let vals=[...new Set(base.map(FD[k].v).concat(sel))];
+  if(k==='st')vals=ST.filter(s=>vals.includes(s));else if(k==='dem')vals=S.dem.map(d=>d.id).filter(i=>vals.includes(i));else if(k==='eq')vals.sort((a,b)=>(EQS.indexOf(a)+99*(EQS.indexOf(a)<0))-(EQS.indexOf(b)+99*(EQS.indexOf(b)<0)));else vals.sort((a,b)=>uname(a).localeCompare(uname(b)));
+  const txt=!sel.length?(k==='re'||k==='st'?'Todos':'Todas'):sel.length===1?FD[k].tx(sel[0]):sel.length+' selecionados';
+  return`<div class="fc"><span>${FD[k].l}</span><button class="ms${sel.length?' on':''}" type="button" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${S.open===k}"><span>${esc(txt)}</span><span aria-hidden="true">▾</span></button>
+  ${S.open===k?`<div class="pop" role="listbox" aria-multiselectable="true">${vals.map(v=>`<button class="opt${sel.includes(v)?' on':''}" type="button" role="option" aria-selected="${sel.includes(v)}" data-fo="${k}" data-v="${esc(v)}">${esc(FD[k].tx(v))} <small style="color:#888">(${base.filter(t=>FD[k].v(t)===v).length})</small></button>`).join('')||'<div class="empty" style="padding:8px">Sem opções.</div>'}
+  <div class="hint"><span>${coarse?'Toque para marcar vários':'Ctrl + clique para marcar vários'}</span><button type="button" data-fc="${k}">Limpar</button></div></div>`:''}</div>`}).join('');
+ if(S.me&&S.me.id)h+=`<div class="fc mine"><span>Atalho</span><div class="mrow"><button class="tg" type="button" id="fMine" aria-pressed="${S.F.mine}">${S.F.mine?'✓ ':''}Apenas as minhas</button>${S.F.mine?'<button class="mx" type="button" id="fMineX" title="Limpar" aria-label="Limpar filtro Apenas as minhas">×</button>':''}</div></div>`;
+ if(S.page==='lancamento')h+=`<div class="fc"><label for="fQ">Buscar</label><input id="fQ" type="search" value="${esc(S.F.q)}" placeholder="Tarefa ou orientação"></div>`;
+ if(keys.some(k=>S.F[k].length))h+=`<div class="fc mine"><span>&nbsp;</span><button class="tg" type="button" id="fClr">Limpar filtros</button></div>`;
+ if(S.page==='cards'){const L=S.ten.filter(t=>pass(t,keys)),c=cnt(L),n=L.length,pc=n?Math.round(c['Concluído']/n*100):0;
+  h+=`<div class="ctiles">${[['Demandas',new Set(L.map(t=>t.demanda)).size,''],['Tarefas',n,''],['Concluídas',c['Concluído'],'g'],['Andamento',c['Em andamento'],''],['Pendentes',c['Pendente'],c['Pendente']?'r':''],['% concluído',pc+'%',pc>=100?'g':'']].map(x=>`<div class="tile ${x[2]}"><h3>${x[0]}</h3><div><b>${esc(x[1])}</b></div></div>`).join('')}</div>`}
+ bar.innerHTML=h}
+
+/* ---------- painel ---------- */
+function painel(){const keys=FPG.painel,L=S.ten.filter(t=>pass(t,keys));
+ const c=cnt(L),t=L.length,pc=t?Math.round(c['Concluído']/t*100):0,semR=L.filter(x=>!x.responsavel).length;
+ const T=[['Tarefas',t,`${new Set(L.map(x=>x.demanda)).size} demandas`,''],['Concluídas',c['Concluído'],`${pc}% do total`,'g'],['Em andamento',c['Em andamento'],'em execução',''],['Pendentes',c['Pendente'],c['Pendente']?'precisam de ação':'nenhuma pendente',c['Pendente']?'r':''],['Não iniciadas',c['Não iniciado'],`${semR} sem responsável`,''],['% concluído',pc+'%',`${c['Concluído']} de ${t}`,pc>=100?'g':'']];
+ $('#tiles').innerHTML=T.map(x=>`<div class="tile ${x[3]}"><h3>${x[0]}</h3><div><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div></div>`).join('');
+ $('#byDem').innerHTML=S.dem.map(d=>{const l=L.filter(x=>x.demanda===d.id);if(!l.length)return'';const k=cnt(l);return`<div class="sb"><span class="sb-l" title="${esc(dname(d))}">${esc(dname(d))}</span><div class="sb-t">${segs(k,l.length)}</div><span class="sb-v">${k['Concluído']}/${l.length}</span></div>`}).join('')||'<p class="empty">Nenhuma tarefa para estes filtros.</p>';
+ const eqs=[...new Set(L.map(x=>x.equipe||'—'))];
+ $('#byEq').innerHTML=eqs.map(e=>{const l=L.filter(x=>(x.equipe||'—')===e),k=cnt(l);return`<div class="sb"><span class="sb-l">${esc(e)}</span><div class="sb-t">${segs(k,l.length)}</div><span class="sb-v">${k['Concluído']}/${l.length}</span></div>`}).join('')||'<p class="empty">Sem dados.</p>';
+ const a=v=>Math.PI*(1-v),P=(r,v)=>[120+r*Math.cos(a(v)),125-r*Math.sin(a(v))];
+ const arc=(v0,v1,col)=>{const[x0,y0]=P(100,v0),[x1,y1]=P(100,v1),[x2,y2]=P(70,v1),[x3,y3]=P(70,v0);return`<path d="M${x0} ${y0}A100 100 0 0 1 ${x1} ${y1}L${x2} ${y2}A70 70 0 0 0 ${x3} ${y3}Z" fill="${col}"/>`};
+ const[nx,ny]=P(88,pc/100);
+ $('#gauge').innerHTML=arc(0,.25,'#e0644a')+arc(.25,.5,'#f3b9a6')+arc(.5,.75,'#f1e8b8')+arc(.75,.9,'#9ed2b8')+arc(.9,1,'#0f8a45')+`<line x1="120" y1="125" x2="${nx}" y2="${ny}" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="125" r="10" fill="#222"/><text x="20" y="139" font-size="11" fill="#333">0%</text><text x="220" y="139" font-size="11" text-anchor="end" fill="#333">100%</text>`;
+ $('#gVal').textContent=pc+'%';$('#gNote').textContent=`${c['Concluído']} de ${t} tarefas concluídas`;
+ const B=L.filter(x=>stOf(x)==='Pendente').concat(L.filter(x=>stOf(x)!=='Pendente'&&stOf(x)!=='Concluído'&&!x.responsavel).slice(0,6));
+ $('#blq tbody').innerHTML=B.map(x=>`<tr><td><span class="dot ${SC[stOf(x)]}"></span>${esc(x.texto)}</td><td>${esc(dname(demById(x.demanda)))}</td><td>${esc(x.responsavel?uname(x.responsavel):'—')}</td><td>${esc(fd(x.prazo))}</td><td>${esc(x.orientacao||'—')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhuma tarefa pendente e todas as abertas têm responsável.</td></tr>';
+ $('#log').innerHTML=S.log.map(l=>`<li><time>${esc(fmt(l.quando))}</time><b>${esc(whoName(l.quem))}</b> · ${esc(l.acao)} — ${esc(l.texto)}</li>`).join('')||'<li class="empty">Nenhuma atualização registrada ainda.</li>';
+}
+const whoName=uid=>{const u=S.usr.find(x=>(x.emails||[]).includes(uid));return u?u.nome:(S.names[uid]||'Alguém')};
+
+/* ---------- lançamento ---------- */
+function lanc(){
+ const ae=document.activeElement;if(ae&&ae.closest('#grps')&&(ae.tagName==='TEXTAREA'||ae.type==='date')){S.pend=true;return}
+ S.pend=false;const keys=FPG.lancamento,q=S.F.q.toLowerCase(),dis=canW()?'':' disabled',taskF=S.F.eq.length||S.F.st.length||S.F.re.length||S.F.mine||q;
+ const uopts=v=>`<option value="">Definir</option>`+S.usr.map(u=>`<option value="${esc(u.id)}"${u.id===v?' selected':''}>${esc(u.nome)}</option>`).join('')+(v&&!uById(v)?`<option value="${esc(v)}" selected>Usuário removido</option>`:'');
+ const html=S.dem.filter(d=>!S.F.dem.length||S.F.dem.includes(d.id)).map(d=>{
+  const all=tasksOf(d),k=cnt(all),l=all.filter(t=>pass(t,keys)&&(!q||(t.texto+' '+(t.orientacao||'')).toLowerCase().includes(q)));
+  if(taskF&&!l.length)return'';const pc=all.length?k['Concluído']/all.length*100:0;
+  return`<div class="pn grp"><div class="ph"><span class="nm">${esc(dname(d))}</span><span class="mini"><span style="width:${pc}%"></span></span><span class="pc">${k['Concluído']}/${all.length} concluídas</span>${canW()?`<button class="ib" type="button" data-ed="${esc(d.id)}">Editar</button>`:''}</div>
+  <div style="overflow-x:auto"><table class="lt"><thead><tr><th>Nº</th><th>Tarefa</th><th>Equipe</th><th style="width:15%">Responsável</th><th style="width:14%">Status</th><th style="width:11%">Prazo</th><th style="width:24%">Orientação (como resolver)</th><th></th></tr></thead><tbody>
+  ${l.map(t=>`<tr><td class="n">${all.indexOf(t)+1}</td><td class="tx">${esc(t.texto)}</td><td data-l="Equipe"><span class="eq${t.equipe==='BI'?' bi':''}">${esc(t.equipe||'—')}</span></td>
+  <td data-l="Responsável"><select data-id="${esc(t.id)}" data-f="responsavel" aria-label="Responsável"${dis}>${uopts(t.responsavel||'')}</select></td>
+  <td data-l="Status"><select data-id="${esc(t.id)}" data-f="status" data-s="${esc(stOf(t))}" aria-label="Status"${dis}>${ST.map(s=>`<option${s===stOf(t)?' selected':''}>${s}</option>`).join('')}</select></td>
+  <td data-l="Prazo (opcional)"><input type="date" data-id="${esc(t.id)}" data-f="prazo" value="${esc(t.prazo||'')}" aria-label="Prazo"${dis}></td>
+  <td data-l="Orientação"><textarea data-id="${esc(t.id)}" data-f="orientacao" rows="1" placeholder="Como resolver…" aria-label="Orientação"${dis}>${esc(t.orientacao||'')}</textarea></td>
+  <td data-l="">${canW()?`<button class="ib" type="button" data-et="${esc(t.id)}">Editar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Nenhuma tarefa nesta demanda.</td></tr>'}
+  </tbody></table></div>
+  <div class="gf">${d.importante?`<span><b>⚠️ Importante:</b> ${esc(d.importante)}</span>`:''}<span><b>👤 Responsável externo:</b> ${esc(d.respExterno||'Não se aplica')}</span>${canW()?`<button class="lk" type="button" data-nt="${esc(d.id)}">+ Adicionar tarefa</button>`:''}</div></div>`}).join('');
+ $('#grps').innerHTML=html||'<div class="pn"><div class="pb empty">Nenhuma demanda para estes filtros.</div></div>';
+}
+
+/* ---------- cards ---------- */
+function cards(){const keys=FPG.cards;
+ $('#cards').innerHTML=S.dem.map(d=>{const all=tasksOf(d),l=all.filter(t=>pass(t,keys));if(!l.length&&(S.F.re.length||S.F.mine))return'';
+  const k=cnt(l),t=l.length||1,done=l.length&&k['Concluído']===l.length,cls=done?'g':k['Pendente']?'r':'';
+  const lab=done?'Concluída':k['Pendente']?`${k['Pendente']} pendente(s)`:k['Em andamento']?'Em andamento':'Não iniciada';
+  return`<article class="cd ${cls}"><h3><span>${esc(d.area||'Demanda')}</span><span>${esc(lab)}</span></h3><div class="cb">
+  <h4>${esc(d.nome)}</h4>${d.desc?`<p>${esc(d.desc)}</p>`:''}
+  <div class="pr">${segs(k,t)}</div>
+  <div class="chips">${ST.map(s=>`<span><i class="dot ${SC[s]}"></i>${k[s]} ${s.toLowerCase()}</span>`).join('')}</div>
+  <ul class="pl">${l.map(x=>`<li><span class="dot ${SC[stOf(x)]}" title="${esc(stOf(x))}"></span><span>${esc(x.texto)}${x.responsavel?` <b>· ${esc(uname(x.responsavel))}</b>`:''}${x.prazo?` <span style="color:var(--mute)">· até ${esc(fd(x.prazo))}</span>`:''}</span></li>`).join('')}</ul>
+  ${d.importante?`<div class="imp">⚠️ ${esc(d.importante)}</div>`:''}
+  <div class="cf"><span>👤 ${esc(d.respExterno||'Não se aplica')}</span><button class="lk" type="button" data-go="${esc(d.id)}">Abrir no lançamento</button></div></div></article>`}).join('')||'<p class="empty">Nenhuma demanda para este responsável.</p>';
+}
+
+/* ---------- usuários ---------- */
+function usuarios(){if(!isAdm()){location.hash='painel';return}
+ $('#bSeed').hidden=S.dem.length>0;$('#users').innerHTML=S.usr.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===S.me.id?' (você)':''}</td><td>${esc((u.emails||[]).join(', '))}</td><td>${esc(u.perfil)}</td><td>${S.ten.filter(t=>t.responsavel===u.id).length}</td><td><button class="ib" type="button" data-eu="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum usuário cadastrado.</td></tr>';
+}
+
+function upd(){const ms=Math.max(0,...S.ten.map(t=>t.atualizadoEm||0),...S.log.map(l=>l.quando||0));
+ $('#updT').textContent=ms?fmt(ms):'—';const l=S.log[0];$('#updS').textContent=l?`por ${whoName(l.quem)}`:'Período de férias: 07/12 a 21/12/2026'}
+function render(){if(S.got<3||!S.me)return;fbar();upd();
+ ({painel,lancamento:lanc,cards,usuarios})[S.page]();
+ document.querySelectorAll('.wr').forEach(b=>b.disabled=!canW());document.querySelectorAll('.adm').forEach(a=>a.hidden=!isAdm());
+ $('#who').textContent=`${S.me.nome} · ${S.me.perfil}`}
+
+function route(){const h=(location.hash||'').slice(1);S.page=['painel','lancamento','cards','usuarios'].includes(h)?h:'painel';S.open=null;
+ document.querySelectorAll('.pg[id^=pg-]').forEach(s=>s.hidden=s.id!=='pg-'+S.page);
+ document.querySelectorAll('.it[data-pg]').forEach(a=>a.dataset.pg===S.page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+addEventListener('hashchange',route);
+
+/* ---------- gravação ---------- */
+async function addLog(acao,texto){try{await S.db.collection('log').add({quando:Date.now(),quem:S.uid||'',acao,texto})}catch(e){}}
+function fail(e){if(e&&e.code==='permission-denied'){note('Sua permissão não permite gravar esta alteração. Fale com um administrador.')}else if(e&&e.code==='resource-exhausted')note('A cota diária do Firebase acabou. Tente de novo amanhã.');else note('Não foi possível salvar agora. Tente de novo em instantes.')}
+async function saveT(id,patch,acao){if(!canW())return;const t=S.ten.find(x=>x.id===id);
+ try{await S.db.doc('pendencias/'+id).update({...patch,atualizadoEm:Date.now(),atualizadoPor:S.uid||''});if(acao&&t)addLog(acao,t.texto)}catch(e){fail(e)}}
+document.addEventListener('change',e=>{const el=e.target,id=el.dataset.id,f=el.dataset.f;if(!id||!f)return;
+ const t=S.ten.find(x=>x.id===id),old=f==='status'?stOf(t):(t[f]||'');if(!t||old===el.value)return;
+ if(f==='status')el.dataset.s=el.value;
+ saveT(id,{[f]:el.value},f==='status'?`Status: ${old} → ${el.value}`:f==='responsavel'?`Responsável: ${uname(el.value)}`:f==='prazo'?`Prazo: ${fd(el.value)}`:'Orientação atualizada')});
+document.addEventListener('input',e=>{if(e.target.id==='fQ'){S.F.q=e.target.value;saveF();lanc()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pend&&S.page==='lancamento')lanc()},0));
+document.addEventListener('click',e=>{
+ if(S.open&&!e.target.closest('.fc')){S.open=null;fbar()}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fk){S.open=S.open===b.dataset.fk?null:b.dataset.fk;fbar();return}
+ if(b.dataset.fo){const k=b.dataset.fo,v=b.dataset.v,cur=S.F[k],multi=e.ctrlKey||e.metaKey||matchMedia('(pointer:coarse)').matches;
+  if(multi)S.F[k]=cur.includes(v)?cur.filter(x=>x!==v):cur.concat(v);else{S.F[k]=cur.length===1&&cur[0]===v?[]:[v];S.open=null}
+  saveF();render();return}
+ if(b.dataset.fc){S.F[b.dataset.fc]=[];saveF();render();return}
+ if(b.id==='fMine'){S.F.mine=!S.F.mine;saveF();render();return}
+ if(b.id==='fMineX'){S.F.mine=false;saveF();render();return}
+ if(b.id==='fClr'){keys0().forEach(k=>S.F[k]=[]);S.open=null;saveF();render();return}
+ if(b.dataset.ed)demForm(demById(b.dataset.ed));
+ else if(b.dataset.et)taskForm(S.ten.find(t=>t.id===b.dataset.et));
+ else if(b.dataset.nt)taskForm(null,b.dataset.nt);
+ else if(b.dataset.eu)userForm(uById(b.dataset.eu));
+ else if(b.dataset.go){S.F.dem=[b.dataset.go];S.F.eq=[];S.F.st=[];saveF();location.hash='lancamento'}
+ else if(b.id==='bNovaT')taskForm(null,S.F.dem[0]||(S.dem[0]&&S.dem[0].id));
+ else if(b.id==='bNovaD')demForm(null);
+ else if(b.id==='bNovoU')userForm(null);
+ else if(b.id==='bFull')full();
+ else if(b.id==='bSeed')seed();
+ else if(b.id==='bSair'){signOut(auth)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!mod.hidden)close();else if(S.open){S.open=null;fbar()}}});
+
+/* ---------- tela cheia ---------- */
+async function full(){const on=document.fullscreenElement||document.body.classList.contains('foco');
+ if(on){if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}document.body.classList.remove('foco')}
+ else{try{await document.documentElement.requestFullscreen()}catch(e){}document.body.classList.add('foco')}fullLbl()}
+function fullLbl(){const on=document.fullscreenElement||document.body.classList.contains('foco');$('#fullLbl').textContent=on?'Reduzir':'Tela cheia';$('#bFull').title=on?'Reduzir':'Tela cheia';
+ $('#fullIco').innerHTML=on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('foco');fullLbl()});
+
+/* ---------- formulários ---------- */
+const mod=$('#mod'),frm=$('#frm');let last=null;
+function open(t,html,onSave,onDel){last=document.activeElement;$('#mT').textContent=t;
+ frm.innerHTML=html+`<div class="ferr" id="fErr"></div><div class="acts">${onDel?'<button class="btn d sp" type="button" id="mDel">Excluir</button>':''}<button class="btn l" type="button" id="mX">Cancelar</button><button class="btn" type="submit">Salvar</button></div>`;
+ mod.hidden=false;frm.querySelector('input,select,textarea').focus();
+ frm.onsubmit=async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(frm)),sb=frm.querySelector('[type=submit]');sb.disabled=true;
+  try{const r=await onSave(v);if(r){$('#fErr').textContent=r;sb.disabled=false}else close()}catch(e){fail(e);sb.disabled=false}};
+ $('#mX').onclick=close;if(onDel)$('#mDel').onclick=async()=>{const b=$('#mDel');if(b.dataset.ok){try{await onDel();close()}catch(e){fail(e)}}else{b.dataset.ok=1;b.textContent='Confirmar exclusão'}}}
+function close(){mod.hidden=true;frm.innerHTML='';last&&last.focus&&last.focus()}
+mod.addEventListener('click',e=>{if(e.target===mod)close()});
+function taskForm(t,demId){if(!canW())return;if(!S.dem.length){demForm(null);return}
+ const v=t||{demanda:demId,texto:'',equipe:'BI',responsavel:'',status:'Não iniciado',orientacao:''};
+ open(t?'Editar tarefa':'Nova tarefa',`<label>Demanda<select name="demanda">${S.dem.map(d=>`<option value="${esc(d.id)}"${d.id===v.demanda?' selected':''}>${esc(dname(d))}</option>`).join('')}</select></label>
+ <label>Tarefa<input name="texto" required maxlength="200" value="${esc(v.texto)}"></label>
+ <div class="two"><label>Equipe<select name="equipe">${EQS.map(x=>`<option${x===v.equipe?' selected':''}>${x}</option>`).join('')}</select></label><label>Status<select name="status">${ST.map(s=>`<option${s===stOf(v)?' selected':''}>${s}</option>`).join('')}</select></label></div>
+ <div class="two"><label>Responsável<select name="responsavel"><option value="">Definir</option>${S.usr.map(u=>`<option value="${esc(u.id)}"${u.id===v.responsavel?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label><label>Prazo (opcional)<input type="date" name="prazo" value="${esc(v.prazo||'')}"></label></div>
+ <label>Orientação (como resolver)<textarea name="orientacao" maxlength="1500">${esc(v.orientacao||'')}</textarea></label>`,
+ async f=>{const base={...f,texto:f.texto.trim(),atualizadoEm:Date.now(),atualizadoPor:S.uid||''};
+  if(t){await S.db.doc('pendencias/'+t.id).update(base);addLog('Tarefa editada',base.texto)}
+  else{const ord=Math.max(0,...S.ten.filter(x=>x.demanda===f.demanda).map(x=>x.ordem||0))+1;await S.db.collection('pendencias').add({...base,ordem:ord});addLog('Tarefa criada',base.texto)}},
+ t?async()=>{await S.db.doc('pendencias/'+t.id).delete();addLog('Tarefa excluída',t.texto)}:null)}
+function demForm(d){if(!canW())return;const v=d||{area:'',nome:'',desc:'',importante:'',respExterno:''},vazia=d&&!tasksOf(d).length;
+ open(d?'Editar demanda':'Nova demanda',`<label>Área (ex.: DW, Markup)<input name="area" maxlength="40" value="${esc(v.area)}"></label>
+ <label>Nome da demanda<input name="nome" required maxlength="80" value="${esc(v.nome)}"></label>
+ <label>Descrição<textarea name="desc" maxlength="400">${esc(v.desc)}</textarea></label>
+ <label>⚠️ Importante<textarea name="importante" maxlength="600">${esc(v.importante)}</textarea></label>
+ <label>Responsável externo<input name="respExterno" maxlength="80" value="${esc(v.respExterno)}" placeholder="Não se aplica"></label>`,
+ async f=>{f.nome=f.nome.trim();if(d){await S.db.doc('demandas/'+d.id).update(f);addLog('Demanda editada',f.nome)}else{await S.db.collection('demandas').add({...f,ordem:Math.max(0,...S.dem.map(x=>x.ordem||0))+1});addLog('Demanda criada',f.nome)}},
+ vazia?async()=>{await S.db.doc('demandas/'+d.id).delete();addLog('Demanda excluída',d.nome)}:null)}
+function userForm(u){if(!isAdm())return;const v=u||{nome:'',emails:[],perfil:'Colaborador'};
+ open(u?'Editar usuário':'Liberar acesso',`<label>Nome (aparece na lista de responsáveis)<input name="nome" required maxlength="60" value="${esc(v.nome)}"></label>
+ <label>E-mail (separe por vírgula se tiver mais de um)<input name="emails" required maxlength="300" value="${esc((v.emails||[]).join(', '))}"></label>
+ <label>Permissão<select name="perfil">${PERF.map(p=>`<option${p===v.perfil?' selected':''}>${p}</option>`).join('')}</select></label>`,
+ async f=>{const emails=f.emails.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  if(!emails.length||emails.some(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))return'Confira o e-mail digitado.';
+  const dup=S.usr.find(x=>x.id!==(u&&u.id)&&(x.emails||[]).some(m=>emails.includes(m)));if(dup)return`Este e-mail já está cadastrado para ${dup.nome}.`;
+  if(u&&u.id===S.me.id&&f.perfil!=='Administrador')return'Você não pode tirar a sua própria permissão de administrador.';
+  const data={nome:f.nome.trim(),emails,perfil:f.perfil};
+  const id=u?u.id:doc(collection(fs,'usuarios')).id,b=writeBatch(fs);b.set(doc(fs,'usuarios',id),data);
+  emails.forEach(m=>b.set(doc(fs,'acessos',m),{usuario:id,perfil:data.perfil}));(u&&u.emails||[]).filter(m=>!emails.includes(m)).forEach(m=>b.delete(doc(fs,'acessos',m)));
+  await b.commit();addLog(u?'Usuário editado':'Acesso liberado',data.nome)},
+ u&&u.id!==S.me.id?async()=>{const b=writeBatch(fs);b.delete(doc(fs,'usuarios',u.id));(u.emails||[]).forEach(m=>b.delete(doc(fs,'acessos',m)));await b.commit();addLog('Acesso removido',u.nome)}:null)}
+
+/* ---------- login (Firebase) ---------- */
+function showLogin(msg,err){$('#app').hidden=true;$('#login').hidden=false;const m=$('#lMsg');m.textContent=msg||'';m.className='lmsg'+(err?' err':'');m.hidden=!msg}
+function enter(u){S.me=u;$('#login').hidden=true;$('#app').hidden=false;route()}
+let subs=[];const stop=()=>{subs.forEach(f=>f());subs=[];S.got=0;S.dem=[];S.ten=[];S.usr=[];S.log=[]};
+function start(){stop();const db=S.db;
+ const first=()=>{if(++S.got===3)ready()};
+ const err=e=>{showLogin(e&&e.code==='permission-denied'?'Seu e-mail não tem acesso a estes dados. Fale com um administrador.':'Não foi possível carregar os dados agora.',true)};
+ const sub=(key,qq)=>{let n=0;subs.push(qq.onSnapshot(s=>{S[key]=s.docs.map(x=>({id:x.id,...x.data()}));
+  if(key==='usr'&&S.me){const m=uById(S.me.id);if(!m){signOut(auth);return}S.me=m}
+  if(!n++)first();else render()},err))};
+ sub('dem',db.collection('demandas').orderBy('ordem'));sub('ten',db.collection('pendencias'));sub('usr',db.collection('usuarios').orderBy('nome'));
+ subs.push(db.collection('log').orderBy('quando','desc').limit(12).onSnapshot(s=>{S.log=s.docs.map(x=>x.data());if(S.me)render()},()=>{}))}
+function ready(){const u=uById(S.myId)||(S.email===DONO?{id:'u-darliton',nome:'Darliton',perfil:'Administrador',emails:[DONO]}:null);
+ if(!u){signOut(auth);showLogin('Seu cadastro não foi encontrado. Fale com um administrador.',true);return}enter(u)}
+async function afterAuth(user){const email=(user.email||'').toLowerCase();S.uid=email;S.email=email;showLogin('Verificando acesso…');
+ let ac=null;try{const g=await getDoc(doc(fs,'acessos',email));ac=g.exists()?g.data():null}catch(e){}
+ if(!ac&&email===DONO){try{await setDoc(doc(fs,'usuarios','u-darliton'),{nome:'Darliton',emails:[DONO],perfil:'Administrador'},{merge:true});await setDoc(doc(fs,'acessos',DONO),{usuario:'u-darliton',perfil:'Administrador'});ac={usuario:'u-darliton'}}catch(e){}}
+ if(!ac){await signOut(auth);showLogin(`Acesso não liberado para ${email}. Peça a um administrador para cadastrar você.`,true);return}
+ S.myId=ac.usuario;start()}
+async function seed(){if(!isAdm())return;const b=writeBatch(fs);
+ SEED.demandas.forEach(d=>b.set(doc(fs,'demandas',d.id),d.data));SEED.pendencias.forEach(d=>b.set(doc(fs,'pendencias',d.id),d.data));
+ SEED.usuarios.forEach(u=>{b.set(doc(fs,'usuarios',u.id),u.data,{merge:true});u.data.emails.forEach(m=>b.set(doc(fs,'acessos',m),{usuario:u.id,perfil:u.data.perfil}))});
+ try{await b.commit();addLog('Dados iniciais carregados',`${SEED.demandas.length} demandas`)}catch(e){fail(e)}}
+$('#gBtn').addEventListener('click',async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e.code!=='auth/popup-closed-by-user')showLogin('Não foi possível entrar com o Google: '+(e.code||''),true)}});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim().toLowerCase();
+ try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});try{localStorage.setItem('sr-email',em)}catch(x){}
+  showLogin(`Enviamos um link de acesso para ${em}. Abra o e-mail neste mesmo navegador e clique no link.`)}catch(x){showLogin('Não foi possível enviar o link: '+(x.code||''),true)}});
+
+/* ---------- inicialização ---------- */
+S.db=DB;
+if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('COLE')){showLogin('Configure o arquivo config.js com os dados do seu projeto Firebase.',true)}
+else{
+ if(isSignInWithEmailLink(auth,location.href)){let em='';try{em=localStorage.getItem('sr-email')||''}catch(x){}if(!em)em=(prompt('Confirme o e-mail que recebeu o link:')||'').trim().toLowerCase();
+  signInWithEmailLink(auth,em,location.href).then(()=>{try{localStorage.removeItem('sr-email')}catch(x){}history.replaceState(null,'',location.pathname)}).catch(x=>showLogin('Este link expirou ou já foi usado. Peça um novo.',true))}
+ onAuthStateChanged(auth,u=>{if(u)afterAuth(u);else{stop();S.me=null;$('#gBtn').disabled=false;$('#lBtn').disabled=false;showLogin('')}})}
+}
+</script>
+</body>
+</html>
