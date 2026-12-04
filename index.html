@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status Report · Férias</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#333333">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Status Report">
 <style>
 /* VOICE: painel operacional sóbrio, mesmo tom do Economia Brasil | Indicadores.
    IDEA: quadro de acompanhamento de BI, com menu lateral escuro e painéis brancos de cabeçalho preto.
@@ -35,6 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lform h2{margin:0;font-size:22px}
 .lform label{display:grid;gap:4px;font-size:12px;font-weight:700;text-transform:uppercase}
 .lform input{font-size:16px;min-height:46px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;text-transform:none;font-weight:400}
+.lnk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.lnk button{border:0;background:none;padding:0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--ink)}
 .lmsg{font-size:14px;border-radius:10px;padding:10px 12px;background:var(--soft)}
 .lmsg.err{background:var(--ruim-bg);color:var(--ruim-tx)}
 .btn{min-height:44px;border-radius:10px;padding:0 16px;font-weight:700;font-size:13px;text-transform:uppercase;background:var(--dark);color:#fff;border:0;cursor:pointer;white-space:nowrap}
@@ -51,13 +60,15 @@ button,input,select,textarea{font:inherit;color:inherit}
    <div class="glpi"><b>Importante:</b> aqui ficam apenas as demandas que <b>não são acompanhadas via GLPI</b>. Chamados do GLPI continuam sendo abertos, tratados e acompanhados no próprio GLPI.</div>
   </div>
   <form class="lform" id="lform">
-   <h2>Entrar</h2>
-   <p style="margin:0;color:var(--mute);font-size:14px">O acesso é liberado pelo administrador. Entre com a conta do e-mail que foi cadastrado para você.</p>
-   <button class="btn" type="button" id="gBtn" disabled>Entrar com Google</button>
-   <div style="text-align:center;font-size:12px;color:var(--mute);text-transform:uppercase;font-weight:700">ou receba um link de acesso</div>
-   <label>E-mail<input id="lEmail" type="email" autocomplete="email" required placeholder="seu.email@empresa.com.br"></label>
-   <button class="btn l" type="submit" id="lBtn" disabled>Enviar link por e-mail</button>
+   <h2 id="lTit">Entrar</h2>
+   <p id="lSub" style="margin:0;color:var(--mute);font-size:14px">Use o e-mail que foi liberado para você no Status Report e a sua senha.</p>
+   <label>E-mail<input id="lEmail" type="email" autocomplete="username" required placeholder="seu.email@empresa.com.br"></label>
+   <label>Senha<input id="lPass" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
+   <label id="lConfW" hidden>Confirmar senha<input id="lConf" type="password" autocomplete="new-password" minlength="6"></label>
+   <button class="btn" type="submit" id="lBtn" disabled>Entrar</button>
+   <div class="lnk"><button type="button" id="lModo">Primeiro acesso? Criar minha senha</button><button type="button" id="lEsq">Esqueci minha senha</button></div>
    <div class="lmsg" id="lMsg" role="status">Conectando…</div>
+   <button class="btn l inst" type="button" id="lInst" hidden>⬇ Instalar o app neste aparelho</button>
   </form>
  </div>
 </section>
@@ -88,9 +99,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .note{background:var(--ruim-bg);color:var(--ruim-tx);border:1px solid var(--ruim);border-radius:12px;padding:10px 14px;font-size:13.5px}
 .foco .lay{grid-template-columns:72px minmax(0,1fr)}
 .foco .side-in{align-items:center;padding:12px 10px}.foco .lbl,.foco .who,.foco .upd{display:none}.foco .logo{width:46px;height:46px;font-size:0;gap:0;margin-bottom:4px;border-radius:10px}
-@media(max-width:900px){.lay,.foco .lay{grid-template-columns:1fr}.side-in{position:static;flex-direction:row;flex-wrap:wrap;gap:8px;padding:10px}.logo{display:none}.it .lbl{padding:6px}.sep{display:none}.upd,.who{width:100%}.title{padding:12px 64px 12px 16px;min-height:70px}.title svg{width:38px;height:38px;right:16px}}
-@media(max-width:560px){.it{gap:6px}.ico{width:40px;height:40px}.lbl{font-size:11px}}
+@media(max-width:900px){.lay,.foco .lay{grid-template-columns:1fr;padding:8px;gap:8px}.side{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(270px,84vw);border-radius:0 16px 16px 0;transform:translateX(-105%);transition:transform .22s ease;overflow-y:auto}body.nav .side{transform:none}.side-in{position:static}.foco .lbl,.foco .who,.foco .upd{display:revert}.foco .side-in{align-items:stretch}.title .burger{display:flex}.title{padding:10px 56px;min-height:64px;border-radius:14px}.title h1{font-size:clamp(15px,4.4vw,22px)}.title svg{width:34px;height:34px;right:14px}#bFull{display:none}}
+@media(max-width:560px){:root{--gap:10px}}
+.burger{display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:10px;border:1px solid #555;background:var(--dark2);align-items:center;justify-content:center;cursor:pointer}
+.burger svg{position:static;transform:none;width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
 </style>
+<style>
+.splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.splash img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.splash b{font-size:17px}
+.bar{width:min(240px,70vw);height:6px;border-radius:3px;background:#d4d4d4;overflow:hidden}
+.bar span{display:block;height:100%;width:8%;background:var(--dark);border-radius:3px;transition:width .35s ease}
+.splash small{color:var(--mute);font-size:13px;min-height:18px}
+</style>
+<div class="splash" id="splash" hidden role="status" aria-live="polite"><img src="icons/icon-192.png" alt=""><b>Status Report · Férias</b><div class="bar"><span id="barra"></span></div><small id="splashT">Entrando…</small></div>
+<div class="scrim" id="scrim" hidden></div>
 <div class="lay" id="app" hidden>
 <nav class="side" aria-label="Menu"><div class="side-in">
  <div class="logo" title="Férias"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>FÉRIAS</div>
@@ -102,12 +126,13 @@ button,input,select,textarea{font:inherit;color:inherit}
  <button class="it wr" type="button" id="bNovaD" title="Nova demanda"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="lbl">Nova demanda</span></button>
  <button class="it wr" type="button" id="bNovaT" title="Nova tarefa"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lbl">Nova tarefa</span></button>
  <button class="it" type="button" id="bFull" title="Tela cheia"><span class="ico"><svg viewBox="0 0 24 24" id="fullIco"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="lbl" id="fullLbl">Tela cheia</span></button>
+ <button class="it inst" type="button" id="bInst" title="Instalar app" hidden><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="lbl">Instalar app</span></button>
  <button class="it" type="button" id="bSair" title="Sair"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="lbl">Sair</span></button>
  <div class="upd"><small>ÚLTIMA ATUALIZAÇÃO</small><b id="updT">—</b><span id="updS">Período de férias: 07/12 a 21/12/2026</span></div>
  <div class="who" id="who"></div>
 </div></nav>
 <main class="main">
- <header class="title"><h1>DEMANDAS DE FÉRIAS | STATUS REPORT</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 22c0-6 1-10 3.5-13.5"/><path d="M14.5 8.5C12 6 8 6 6 8.5c3 0 5.5 0 8.5 0zM14.5 8.5c.5-3 4-5 7-3.5-3 .5-5 2-7 3.5zM14.5 8.5c3 0 6 2 6.5 5-2-2-4-3.5-6.5-5zM14.5 8.5c-3 1-5.5 3.5-5.5 6.5 1.5-2.5 3.5-4.5 5.5-6.5z"/><path d="M2 22h20"/><circle cx="5" cy="4" r="1.6"/></svg></header>
+ <header class="title"><button class="burger" type="button" id="bMenu" aria-label="Abrir menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>DEMANDAS DE FÉRIAS | STATUS REPORT</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 22c0-6 1-10 3.5-13.5"/><path d="M14.5 8.5C12 6 8 6 6 8.5c3 0 5.5 0 8.5 0zM14.5 8.5c.5-3 4-5 7-3.5-3 .5-5 2-7 3.5zM14.5 8.5c3 0 6 2 6.5 5-2-2-4-3.5-6.5-5zM14.5 8.5c-3 1-5.5 3.5-5.5 6.5 1.5-2.5 3.5-4.5 5.5-6.5z"/><path d="M2 22h20"/><circle cx="5" cy="4" r="1.6"/></svg></header>
  <div class="note" id="note" role="status" hidden></div>
 
 <style>
@@ -126,6 +151,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hint{font-size:11px;color:#777;padding:7px 10px 3px;border-top:1px solid #eee;margin-top:4px;display:flex;justify-content:space-between;gap:8px}
 .hint button{border:0;background:none;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .mine{flex:0 0 auto;max-width:none}
+.ftog{display:none;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-weight:700;cursor:pointer}.ftog span:nth-child(2){flex:1;text-align:left;color:var(--mute);font-weight:600;font-size:13px}
+@media(min-width:561px){.fbar.fecha{display:flex}}
+@media(max-width:560px){.pop{position:fixed;left:10px;right:10px;top:auto;bottom:10px;max-width:none;max-height:60vh;z-index:45;box-shadow:0 -8px 30px rgba(0,0,0,.3)}.mine{flex:1 1 calc(50% - 5px)}.tg{width:100%;justify-content:center}.fc{padding:8px 10px}}
 .mrow{display:flex;gap:6px}.mx{width:40px;min-height:40px;border:1px solid #bbb;border-radius:8px;background:var(--panel);cursor:pointer;font-size:20px;line-height:1}.mx:hover{border-color:#333}
 .ctiles{flex:1 1 520px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}.ctiles .tile b{border:0;padding:0}
 @media(max-width:700px){.ctiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -162,9 +190,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lg{list-style:none;margin:0;padding:0;font-size:13px}.lg li{padding:6px 0;border-bottom:1px solid var(--line)}.lg time{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:8px}
 @media(max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.row{grid-template-columns:1fr}}
-@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.fc{flex-basis:calc(50% - 6px);max-width:none}.sb{grid-template-columns:1fr 48px}.sb-l{grid-column:1/-1}.tb thead{display:none}.tb tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.tb td{border:0;padding:2px 4px}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.fc{flex-basis:calc(50% - 6px);max-width:none}.sb{grid-template-columns:1fr 48px}.sb-l{grid-column:1/-1}.tb thead{display:none}.tb tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.tb td{border:0;padding:2px 4px;overflow-wrap:anywhere}.tb td[data-l]::before{content:attr(data-l) ': ';font-weight:700;color:var(--mute);font-size:12px}.fbar.fecha{display:none}.ftog{display:flex}}
 </style>
-<div class="fbar" id="fbar"></div>
+<button class="ftog" type="button" id="fTog" aria-expanded="false"><span>Filtros</span><span id="fTogN"></span><span aria-hidden="true">▾</span></button>
+<div class="fbar fecha" id="fbar"></div>
 <section class="pg" id="pg-painel" hidden>
  <div class="tiles" id="tiles"></div>
  <div class="row">
@@ -194,12 +223,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .eq{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}.eq.bi{background:var(--dark);color:#fff;border-color:var(--dark)}
 .gf{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;background:var(--soft);font-size:13px;border-top:1px solid var(--line)}
 .lk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-weight:700}
+@media(max-width:560px){.grp .ph{flex-wrap:wrap;row-gap:6px}.grp .ph .nm{flex:1 1 100%;white-space:normal}.grp .ph .mini{flex:1}}
 @media(max-width:760px){.lt thead{display:none}.lt tr{display:grid;grid-template-columns:34px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}.lt td{border:0;padding:3px 6px}.lt td:not(.n):not(.tx){grid-column:2}.lt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase}}
 </style>
 <section class="pg" id="pg-lancamento" hidden><div id="grps" class="pg"></div></section>
 
 <style>
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--gap)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--gap)}
 .cd{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#2f2f2f;border:1px solid #2f2f2f}
 .cd>h3{margin:0;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;padding:9px 12px;display:flex;justify-content:space-between;gap:8px}
 .cd.g{background:var(--bom);border-color:var(--bom)}.cd.g>h3{color:#1f3d2e}.cd.r{background:var(--ruim);border-color:var(--ruim)}.cd.r>h3{color:#5a1f0c}
@@ -231,6 +261,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .frm input,.frm select,.frm textarea{font-size:16px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-transform:none;font-weight:400}
 .frm textarea{min-height:76px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}.mod{padding:8px;align-items:flex-end}.box{max-height:88vh}.acts .btn{flex:1}}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.acts .sp{margin-right:auto}
 .ferr{color:var(--ruim-tx);font-size:13px}
 </style>
@@ -239,7 +270,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,addDoc,updateDoc,deleteDoc,setDoc,getDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {firebaseConfig,DONO} from './config.js';
 import {SEED} from './seed.js';
 const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=getAuth(app);auth.languageCode='pt';
@@ -279,7 +310,7 @@ function pass(t,keys,except){const F=S.F;
  for(const k of keys){if(k===except)continue;if(F[k].length&&!F[k].includes(FD[k].v(t)))return false}
  if(F.mine&&S.me&&t.responsavel!==S.me.id)return false;return true}
 const keys0=()=>FPG[S.page]||[];
-function fbar(){const keys=FPG[S.page],bar=$('#fbar');if(!keys.length){bar.innerHTML='';bar.hidden=true;return}bar.hidden=false;
+function fbar(){const keys=FPG[S.page],bar=$('#fbar');if(!keys.length){bar.innerHTML='';bar.hidden=true;$('#fTog').hidden=true;return}bar.hidden=false;
  const coarse=matchMedia('(pointer:coarse)').matches;
  let h=keys.map(k=>{const sel=S.F[k],base=S.ten.filter(t=>pass(t,keys,k));
   let vals=[...new Set(base.map(FD[k].v).concat(sel))];
@@ -293,7 +324,7 @@ function fbar(){const keys=FPG[S.page],bar=$('#fbar');if(!keys.length){bar.inner
  if(keys.some(k=>S.F[k].length))h+=`<div class="fc mine"><span>&nbsp;</span><button class="tg" type="button" id="fClr">Limpar filtros</button></div>`;
  if(S.page==='cards'){const L=S.ten.filter(t=>pass(t,keys)),c=cnt(L),n=L.length,pc=n?Math.round(c['Concluído']/n*100):0;
   h+=`<div class="ctiles">${[['Demandas',new Set(L.map(t=>t.demanda)).size,''],['Tarefas',n,''],['Concluídas',c['Concluído'],'g'],['Andamento',c['Em andamento'],''],['Pendentes',c['Pendente'],c['Pendente']?'r':''],['% concluído',pc+'%',pc>=100?'g':'']].map(x=>`<div class="tile ${x[2]}"><h3>${x[0]}</h3><div><b>${esc(x[1])}</b></div></div>`).join('')}</div>`}
- bar.innerHTML=h}
+ bar.innerHTML=h;const nf=keys.reduce((a,k)=>a+(S.F[k].length?1:0),0)+(S.F.mine?1:0);$('#fTogN').textContent=nf?`${nf} ativo${nf>1?'s':''}`:'';$('#fTog').hidden=false}
 
 /* ---------- painel ---------- */
 function painel(){const keys=FPG.painel,L=S.ten.filter(t=>pass(t,keys));
@@ -309,7 +340,7 @@ function painel(){const keys=FPG.painel,L=S.ten.filter(t=>pass(t,keys));
  $('#gauge').innerHTML=arc(0,.25,'#e0644a')+arc(.25,.5,'#f3b9a6')+arc(.5,.75,'#f1e8b8')+arc(.75,.9,'#9ed2b8')+arc(.9,1,'#0f8a45')+`<line x1="120" y1="125" x2="${nx}" y2="${ny}" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="125" r="10" fill="#222"/><text x="20" y="139" font-size="11" fill="#333">0%</text><text x="220" y="139" font-size="11" text-anchor="end" fill="#333">100%</text>`;
  $('#gVal').textContent=pc+'%';$('#gNote').textContent=`${c['Concluído']} de ${t} tarefas concluídas`;
  const B=L.filter(x=>stOf(x)==='Pendente').concat(L.filter(x=>stOf(x)!=='Pendente'&&stOf(x)!=='Concluído'&&!x.responsavel).slice(0,6));
- $('#blq tbody').innerHTML=B.map(x=>`<tr><td><span class="dot ${SC[stOf(x)]}"></span>${esc(x.texto)}</td><td>${esc(dname(demById(x.demanda)))}</td><td>${esc(x.responsavel?uname(x.responsavel):'—')}</td><td>${esc(fd(x.prazo))}</td><td>${esc(x.orientacao||'—')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhuma tarefa pendente e todas as abertas têm responsável.</td></tr>';
+ $('#blq tbody').innerHTML=B.map(x=>`<tr><td><span class="dot ${SC[stOf(x)]}"></span><b>${esc(x.texto)}</b></td><td data-l="Demanda">${esc(dname(demById(x.demanda)))}</td><td data-l="Responsável">${esc(x.responsavel?uname(x.responsavel):'—')}</td><td data-l="Prazo">${esc(fd(x.prazo))}</td><td data-l="Orientação">${esc(x.orientacao||'—')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhuma tarefa pendente e todas as abertas têm responsável.</td></tr>';
  $('#log').innerHTML=S.log.map(l=>`<li><time>${esc(fmt(l.quando))}</time><b>${esc(whoName(l.quem))}</b> · ${esc(l.acao)} — ${esc(l.texto)}</li>`).join('')||'<li class="empty">Nenhuma atualização registrada ainda.</li>';
 }
 const whoName=uid=>{const u=S.usr.find(x=>(x.emails||[]).includes(uid));return u?u.nome:(S.names[uid]||'Alguém')};
@@ -351,7 +382,7 @@ function cards(){const keys=FPG.cards;
 
 /* ---------- usuários ---------- */
 function usuarios(){if(!isAdm()){location.hash='painel';return}
- $('#bSeed').hidden=S.dem.length>0;$('#users').innerHTML=S.usr.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===S.me.id?' (você)':''}</td><td>${esc((u.emails||[]).join(', '))}</td><td>${esc(u.perfil)}</td><td>${S.ten.filter(t=>t.responsavel===u.id).length}</td><td><button class="ib" type="button" data-eu="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum usuário cadastrado.</td></tr>';
+ $('#bSeed').hidden=S.dem.length>0;$('#users').innerHTML=S.usr.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===S.me.id?' (você)':''}</td><td data-l="E-mail">${esc((u.emails||[]).join(', '))}</td><td data-l="Permissão">${esc(u.perfil)}</td><td data-l="Tarefas">${S.ten.filter(t=>t.responsavel===u.id).length}</td><td><button class="ib" type="button" data-eu="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum usuário cadastrado.</td></tr>';
 }
 
 function upd(){const ms=Math.max(0,...S.ten.map(t=>t.atualizadoEm||0),...S.log.map(l=>l.quando||0));
@@ -413,11 +444,11 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const mod=$('#mod'),frm=$('#frm');let last=null;
 function open(t,html,onSave,onDel){last=document.activeElement;$('#mT').textContent=t;
  frm.innerHTML=html+`<div class="ferr" id="fErr"></div><div class="acts">${onDel?'<button class="btn d sp" type="button" id="mDel">Excluir</button>':''}<button class="btn l" type="button" id="mX">Cancelar</button><button class="btn" type="submit">Salvar</button></div>`;
- mod.hidden=false;frm.querySelector('input,select,textarea').focus();
+ mod.hidden=false;(frm.querySelector('input,select,textarea')||frm.querySelector('[type=submit]')).focus();
  frm.onsubmit=async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(frm)),sb=frm.querySelector('[type=submit]');sb.disabled=true;
   try{const r=await onSave(v);if(r){$('#fErr').textContent=r;sb.disabled=false}else close()}catch(e){fail(e);sb.disabled=false}};
  $('#mX').onclick=close;if(onDel)$('#mDel').onclick=async()=>{const b=$('#mDel');if(b.dataset.ok){try{await onDel();close()}catch(e){fail(e)}}else{b.dataset.ok=1;b.textContent='Confirmar exclusão'}}}
-function close(){mod.hidden=true;frm.innerHTML='';last&&last.focus&&last.focus()}
+function close(){mod.hidden=true;if(assinatura!==null)conferirVersao();frm.innerHTML='';last&&last.focus&&last.focus()}
 mod.addEventListener('click',e=>{if(e.target===mod)close()});
 function taskForm(t,demId){if(!canW())return;if(!S.dem.length){demForm(null);return}
  const v=t||{demanda:demId,texto:'',equipe:'BI',responsavel:'',status:'Não iniciado',orientacao:''};
@@ -453,11 +484,15 @@ function userForm(u){if(!isAdm())return;const v=u||{nome:'',emails:[],perfil:'Co
  u&&u.id!==S.me.id?async()=>{const b=writeBatch(fs);b.delete(doc(fs,'usuarios',u.id));(u.emails||[]).forEach(m=>b.delete(doc(fs,'acessos',m)));await b.commit();addLog('Acesso removido',u.nome)}:null)}
 
 /* ---------- login (Firebase) ---------- */
-function showLogin(msg,err){$('#app').hidden=true;$('#login').hidden=false;const m=$('#lMsg');m.textContent=msg||'';m.className='lmsg'+(err?' err':'');m.hidden=!msg}
-function enter(u){S.me=u;$('#login').hidden=true;$('#app').hidden=false;route()}
+function splash(pct,txt){const sp=$('#splash');if(pct===null){sp.hidden=true;return}sp.hidden=false;$('#barra').style.width=pct+'%';if(txt)$('#splashT').textContent=txt}
+function showLogin(msg,err){splash(null);$('#app').hidden=true;$('#login').hidden=false;const m=$('#lMsg');m.textContent=msg||'';m.className='lmsg'+(err?' err':'');m.hidden=!msg}
+document.addEventListener('click',e=>{if(e.target.closest('#fTog')){const b=$('#fbar'),o=b.classList.toggle('fecha');$('#fTog').setAttribute('aria-expanded',!o)}});
+function nav(v){document.body.classList.toggle('nav',v);$('#scrim').hidden=!v;$('#bMenu').setAttribute('aria-expanded',v)}
+document.addEventListener('click',e=>{if(e.target.closest('#bMenu'))nav(!document.body.classList.contains('nav'));else if(e.target.id==='scrim'||e.target.closest('.side .it'))nav(false)});
+function enter(u){S.me=u;splash(100,'Pronto!');$('#login').hidden=true;$('#app').hidden=false;route();setTimeout(()=>splash(null),250)}
 let subs=[];const stop=()=>{subs.forEach(f=>f());subs=[];S.got=0;S.dem=[];S.ten=[];S.usr=[];S.log=[]};
 function start(){stop();const db=S.db;
- const first=()=>{if(++S.got===3)ready()};
+ const first=()=>{++S.got;splash(40+S.got*18,S.got<3?'Carregando demandas e tarefas…':'Montando o painel…');if(S.got===3)ready()};
  const err=e=>{showLogin(e&&e.code==='permission-denied'?'Seu e-mail não tem acesso a estes dados. Fale com um administrador.':'Não foi possível carregar os dados agora.',true)};
  const sub=(key,qq)=>{let n=0;subs.push(qq.onSnapshot(s=>{S[key]=s.docs.map(x=>({id:x.id,...x.data()}));
   if(key==='usr'&&S.me){const m=uById(S.me.id);if(!m){signOut(auth);return}S.me=m}
@@ -466,27 +501,72 @@ function start(){stop();const db=S.db;
  subs.push(db.collection('log').orderBy('quando','desc').limit(12).onSnapshot(s=>{S.log=s.docs.map(x=>x.data());if(S.me)render()},()=>{}))}
 function ready(){const u=uById(S.myId)||(S.email===DONO?{id:'u-darliton',nome:'Darliton',perfil:'Administrador',emails:[DONO]}:null);
  if(!u){signOut(auth);showLogin('Seu cadastro não foi encontrado. Fale com um administrador.',true);return}enter(u)}
-async function afterAuth(user){const email=(user.email||'').toLowerCase();S.uid=email;S.email=email;showLogin('Verificando acesso…');
+async function afterAuth(user){if(criando)return;if(!user.emailVerified){naoVerificado(user);return}const email=(user.email||'').toLowerCase();S.uid=email;S.email=email;splash(20,'Verificando acesso…');
  let ac=null;try{const g=await getDoc(doc(fs,'acessos',email));ac=g.exists()?g.data():null}catch(e){}
  if(!ac&&email===DONO){try{await setDoc(doc(fs,'usuarios','u-darliton'),{nome:'Darliton',emails:[DONO],perfil:'Administrador'},{merge:true});await setDoc(doc(fs,'acessos',DONO),{usuario:'u-darliton',perfil:'Administrador'});ac={usuario:'u-darliton'}}catch(e){}}
  if(!ac){await signOut(auth);showLogin(`Acesso não liberado para ${email}. Peça a um administrador para cadastrar você.`,true);return}
- S.myId=ac.usuario;start()}
+ S.myId=ac.usuario;splash(40,'Carregando demandas e tarefas…');start()}
 async function seed(){if(!isAdm())return;const b=writeBatch(fs);
  SEED.demandas.forEach(d=>b.set(doc(fs,'demandas',d.id),d.data));SEED.pendencias.forEach(d=>b.set(doc(fs,'pendencias',d.id),d.data));
  SEED.usuarios.forEach(u=>{b.set(doc(fs,'usuarios',u.id),u.data,{merge:true});u.data.emails.forEach(m=>b.set(doc(fs,'acessos',m),{usuario:u.id,perfil:u.data.perfil}))});
  try{await b.commit();addLog('Dados iniciais carregados',`${SEED.demandas.length} demandas`)}catch(e){fail(e)}}
-$('#gBtn').addEventListener('click',async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e.code!=='auth/popup-closed-by-user')showLogin('Não foi possível entrar com o Google: '+(e.code||''),true)}});
-$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim().toLowerCase();
- try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});try{localStorage.setItem('sr-email',em)}catch(x){}
-  showLogin(`Enviamos um link de acesso para ${em}. Abra o e-mail neste mesmo navegador e clique no link.`)}catch(x){showLogin('Não foi possível enviar o link: '+(x.code||''),true)}});
+/* login por e-mail cadastrado + senha */
+let modo='entrar',criando=false;
+const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Ainda não existe senha para este e-mail. Use "Primeiro acesso".','auth/email-already-in-use':'Este e-mail já tem senha. Use "Entrar" ou "Esqueci minha senha".','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/invalid-email':'Confira o e-mail digitado.','auth/network-request-failed':'Sem conexão com a internet.'};
+const errMsg=x=>ERR[x&&x.code]||('Não foi possível concluir: '+((x&&x.code)||'erro desconhecido'));
+function setModo(m){modo=m;const c=m==='criar';$('#lTit').textContent=c?'Primeiro acesso':'Entrar';
+ $('#lSub').textContent=c?'Crie a sua senha. Use o mesmo e-mail que o administrador liberou para você.':'Use o e-mail que foi liberado para você no Status Report e a sua senha.';
+ $('#lConfW').hidden=!c;$('#lConf').required=c;$('#lPass').autocomplete=c?'new-password':'current-password';
+ $('#lBtn').textContent=c?'Criar senha':'Entrar';$('#lModo').textContent=c?'Já tenho senha. Entrar':'Primeiro acesso? Criar minha senha';showLogin('')}
+async function liberado(em){try{const g=await getDoc(doc(fs,'acessos',em));return g.exists()||em===DONO}catch(e){return em===DONO}}
+$('#lModo').addEventListener('click',()=>setModo(modo==='criar'?'entrar':'criar'));
+$('#lEsq').addEventListener('click',async()=>{const em=$('#lEmail').value.trim().toLowerCase();
+ if(!em){showLogin('Digite o seu e-mail cadastrado e clique de novo em "Esqueci minha senha".',true);return}
+ if(!await liberado(em)){showLogin('Este e-mail não está liberado no Status Report. Fale com um administrador.',true);return}
+ try{auth.languageCode='pt';await sendPasswordResetEmail(auth,em);showLogin(`Enviamos para ${em} um link para criar uma nova senha. Veja também a caixa de spam.`)}catch(x){showLogin(errMsg(x),true)}});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim().toLowerCase(),pw=$('#lPass').value,b=$('#lBtn');
+ if(!await liberado(em)){showLogin('Este e-mail não está liberado no Status Report. Fale com um administrador.',true);return}
+ b.disabled=true;
+ try{
+  if(modo==='criar'){
+   if(pw!==$('#lConf').value){showLogin('As senhas não conferem.',true);return}
+   criando=true;const c=await createUserWithEmailAndPassword(auth,em,pw);await sendEmailVerification(c.user);await signOut(auth);criando=false;
+   setModo('entrar');$('#lEmail').value=em;showLogin(`Senha criada! Enviamos um e-mail para ${em} com um link de confirmação. Clique nele e depois entre com o e-mail e a senha. Veja também a caixa de spam.`)}
+  else await signInWithEmailAndPassword(auth,em,pw)}
+ catch(x){criando=false;showLogin(errMsg(x),true)}finally{b.disabled=false}});
+async function naoVerificado(user){try{await sendEmailVerification(user)}catch(x){}await signOut(auth);
+ showLogin(`Falta confirmar o seu e-mail. Enviamos um novo link para ${user.email}. Clique nele e depois entre de novo.`,true)}
+
+/* ---------- aplicativo (PWA) ---------- */
+let instEv=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const showInst=v=>document.querySelectorAll('.inst').forEach(b=>b.hidden=!v);
+/* atualização forçada: sempre que o site for publicado de novo, todos recarregam na versão nova */
+let atualizando=false;const recarregar=()=>{if(atualizando)return;atualizando=true;location.reload()};
+if('serviceWorker' in navigator){
+ const tinhaSW=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaSW)recarregar()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});setInterval(chk,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{})}
+let assinatura=null;
+async function versaoPublicada(){const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h}
+async function conferirVersao(){try{const h=await versaoPublicada();if(assinatura===null)assinatura=h;else if(h!==assinatura){
+ const m=$('#mod');if(!m.hidden&&S.me)note('Uma nova versão foi publicada. O app vai atualizar assim que você fechar esta janela.');else recarregar()}}catch(e){}}
+conferirVersao();setInterval(conferirVersao,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferirVersao()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;showInst(!instalado())});
+addEventListener('appinstalled',()=>{instEv=null;showInst(false);note('App instalado! Procure o ícone "Status Report" no seu aparelho.')});
+if(ios&&!instalado())showInst(true);
+async function instalar(){
+ if(instEv){instEv.prompt();const r=await instEv.userChoice;if(r.outcome==='accepted')showInst(false);instEv=null;return}
+ open('Instalar o app',ios?`<p style="margin:0">No iPhone ou iPad, abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</p>`
+  :`<p style="margin:0">No Chrome ou Edge, clique no ícone de instalar na barra de endereço (um monitor com uma seta) ou abra o menu <b>⋮</b> e escolha <b>Instalar Status Report</b>.</p>`,async()=>{});frm.querySelector('[type=submit]').textContent='Entendi';$('#mX').hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('#bInst,#lInst');if(b)instalar()});
 
 /* ---------- inicialização ---------- */
 S.db=DB;
 if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('COLE')){showLogin('Configure o arquivo config.js com os dados do seu projeto Firebase.',true)}
 else{
- if(isSignInWithEmailLink(auth,location.href)){let em='';try{em=localStorage.getItem('sr-email')||''}catch(x){}if(!em)em=(prompt('Confirme o e-mail que recebeu o link:')||'').trim().toLowerCase();
-  signInWithEmailLink(auth,em,location.href).then(()=>{try{localStorage.removeItem('sr-email')}catch(x){}history.replaceState(null,'',location.pathname)}).catch(x=>showLogin('Este link expirou ou já foi usado. Peça um novo.',true))}
- onAuthStateChanged(auth,u=>{if(u)afterAuth(u);else{stop();S.me=null;$('#gBtn').disabled=false;$('#lBtn').disabled=false;showLogin('')}})}
+ onAuthStateChanged(auth,u=>{if(u)afterAuth(u);else{stop();S.me=null;$('#lBtn').disabled=false;if(!criando&&$('#lMsg').hidden)showLogin('')}})}
 }
 </script>
 </body>

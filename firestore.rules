@@ -43,7 +43,8 @@ service cloud.firestore {
     }
     // acessos/{email}: liga cada e-mail a um usuário e à permissão (usado pelas regras)
     match /acessos/{email} {
-      allow get: if logado() && (email == meuEmail() || cadastrado());
+      // a tela de login consulta se o e-mail está liberado antes de pedir a senha
+      allow get: if true;
       allow list: if cadastrado();
       allow write: if administrador();
     }
