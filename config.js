@@ -8,5 +8,5 @@ export const firebaseConfig = {
   appId: "1:788862285615:web:d172686815436d0a25d3da"
 };
 
-// E-mail do dono: sempre entra como Administrador (também está nas regras do Firestore)
-export const DONO = "darlitontrust@gmail.com";
+// E-mails do dono: sempre entram como Administrador (também estão nas regras do Firestore)
+export const DONOS = ["darlitonsilva@constance.com.br", "darlitontrust@gmail.com"];

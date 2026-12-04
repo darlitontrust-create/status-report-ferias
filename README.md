@@ -28,15 +28,16 @@ Site estático (HTML + JavaScript) publicado no **GitHub Pages**. Login e dados 
 | Colaborador | Cria, edita e exclui demandas e tarefas |
 | Administrador | Tudo do Colaborador e também inclui, edita e exclui usuários |
 
-O e-mail `darlitontrust@gmail.com` é o dono e sempre entra como Administrador (definido em `config.js` e em `firestore.rules`).
+Os e-mails do dono (`DONOS` em `config.js`, repetidos em `firestore.rules`) sempre entram como Administrador.
 
 Cada usuário cadastrado gera um documento em `usuarios` (nome, e-mails e permissão) e um documento por e-mail em `acessos`. As regras do Firestore usam esse `acessos` para conferir a permissão de quem está logado.
 
 ## Login
 
-- A pessoa digita só o e-mail liberado na aba **Usuários** e entra, sem senha e sem link.
-- No Firebase, o app usa o login **Anônimo** e grava em `sessoes/{uid}` o e-mail digitado. As regras do Firestore liberam o acesso conforme a permissão desse e-mail.
-- **Atenção:** quem souber um e-mail cadastrado consegue entrar com a permissão dele. Use só para uso interno e não divulgue o link fora do time.
+- **Usuário** é o e-mail cadastrado na aba **Usuários**. A **senha** é definida pelo administrador no campo "Senha inicial", ao liberar o acesso.
+- Cada pessoa pode trocar a própria senha pelo menu **Alterar senha**. Quem esquecer usa "Esqueci minha senha" na tela de login e recebe um link por e-mail.
+- O administrador principal (e-mails em `DONOS`) cria a própria senha no primeiro acesso, pelo link "Primeiro acesso do administrador".
+- No Firebase, ative em Authentication o provedor **E-mail/senha** (sem o link do e-mail).
 
 ## Atualizações
 
